@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Visor de Servicios</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial;
+        background: #3b5fa0;
+        color: white;
+        text-align: center;
+    }
+
+    h2 {
+        margin-top: 40px;
+    }
+
+    .contenedor {
+        background: rgba(255,255,255,0.15);
+        margin: 40px auto;
+        padding: 30px;
+        width: 80%;
+        border-radius: 15px;
+    }
+
+    input[type="date"] {
+        padding: 10px;
+        border-radius: 8px;
+        border: none;
+        margin-bottom: 20px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        color: black;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    th {
+        background: #2f4f8f;
+        color: white;
+        padding: 10px;
+    }
+
+    td {
+        padding: 8px;
+        border-bottom: 1px solid #ddd;
+    }
+
+    tr:hover {
+        background: #f1f1f1;
+    }
+
+    input[type="checkbox"] {
+        transform: scale(1.3);
+        cursor: pointer;
+    }
+</style>
+</head>
+
+<body>
+
+<h2>Visor de Servicios</h2>
+
+<div class="contenedor">
+
+    <label>Fecha:</label><br>
+    <input type="date" id="fecha"><br><br>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha Hora</th>
+                <th>DNI</th>
+                <th>Apellidos</th>
+                <th>Nombres</th>
+                <th>Empresa</th>
+                <th>Adicional</th>
+            </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+    </table>
+
+</div>
+
+<script>
+const API = "https://localhost:5001/api/lecturas"; // 🔴 CAMBIA TU PUERTO
+
+const fechaInput = document.getElementById("fecha");
+const hoy = new Date().toISOString().split("T")[0];
+fechaInput.value = hoy;
+
+fechaInput.addEventListener("change", cargarDatos);
+
+// 🚀 carga inicial
+cargarDatos();
+
+async function cargarDatos() {
+    const fecha = fechaInput.value;
+
+    const res = await fetch(`${API}/lecturas?fecha=${fecha}`);
+    const data = await res.json();
+
+    const tbody = document.getElementById("tbody");
+    tbody.innerHTML = "";
+
+    data.forEach(item => {
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td>${formatearFecha(item.fechahrreg)}</td>
+            <td>${item.dni}</td>
+            <td>${item.apellidos}</td>
+            <td>${item.nombres}</td>
+            <td>${item.empresa}</td>
+            <td>
+                <input type="checkbox"
+                    ${item.adicion == 1 ? "checked" : ""}
+                    onchange="actualizar(${item.idlect}, this.checked)">
+            </td>
+        `;
+
+        tbody.appendChild(tr);
+    });
+}
+
+// 🔁 actualizar adicional
+async function actualizar(id, estado) {
+    await fetch(`${API}/adicion`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            idlect: id,
+            adicion: estado ? 1 : 0
+        })
+    });
+}
+
+// 🕒 formato bonito
+function formatearFecha(f) {
+    const fecha = new Date(f);
+    return fecha.toLocaleString();
+}
+</script>
+
+</body>
+</html>

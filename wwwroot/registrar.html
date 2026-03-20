@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">   
+<title>Registrar</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #2a5298;
+        color: white;
+        text-align: center;
+        margin: 0;
+        padding-top: 50px;
+    }
+
+    .form {
+        background: rgba(255, 255, 255, 0.15);
+        padding: 30px;
+        width: 400px; /* 👈 un poco más ancho */
+        margin: auto;
+        border-radius: 15px;
+        box-sizing: border-box;
+    }
+
+    /* 👇 NUEVO: filas tipo formulario */
+    .grupo {
+        display: flex;
+        align-items: center;
+        margin-top: 15px;
+    }
+
+    .grupo label {
+        width: 110px;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    .grupo input {
+        flex: 1;
+        padding: 10px;
+        border-radius: 5px;
+        border: none;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 25px;
+        border-radius: 5px;
+        border: none;
+        background-color: #e0e0e0;
+        color: black;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    button:hover {
+        background-color: #f0f0f0;
+    }
+
+    a {
+        color: #a5b4fc;
+        text-decoration: none;
+        font-size: 14px;
+        display: inline-block;
+        margin-top: 20px;
+    }
+</style>
+
+</head>
+<body>
+
+<h2>Registrar Servicio</h2>
+
+<div class="form">
+
+    <div class="grupo">
+        <label>RUC:</label>
+        <input type="text" id="ruc" maxlength="11" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+    </div>
+
+    <div class="grupo">
+        <label>Empresa:</label>
+        <input type="text" id="nombreempr">
+    </div>
+
+    <div class="grupo">
+        <label>DNI:</label>
+        <input type="text" id="dni" maxlength="8" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+    </div>
+
+    <div class="grupo">
+        <label>Nombres:</label>
+        <input type="text" id="nombres">
+    </div>
+
+    <div class="grupo">
+        <label>Apellidos:</label>
+        <input type="text" id="apellidos">
+    </div>
+
+    <button onclick="registrar()">Guardar</button>
+</div>
+
+<br>
+<a href="index.html">⬅ Volver</a>
+
+<script>
+const API_URL = "http://localhost:5000/api/Registro";
+
+// 🔐 VALIDACIÓN
+function validarCampos(data) {
+    if (!data.ruc || !data.nombreempr || !data.dni || !data.nombres || !data.apellidos) {
+        alert("⚠️ Todos los campos son obligatorios");
+        return false;
+    }
+
+    if (!/^\d+$/.test(data.dni)) {
+        alert("⚠️ DNI solo debe contener números");
+        return false;
+    }
+
+    if (!/^\d+$/.test(data.ruc)) {
+        alert("⚠️ RUC solo debe contener números");
+        return false;
+    }
+
+    if (data.dni.length !== 8) {
+        alert("⚠️ DNI debe tener 8 dígitos");
+        return false;
+    }
+
+    if (data.ruc.length !== 11) {
+        alert("⚠️ RUC debe tener 11 dígitos");
+        return false;
+    }
+
+    return true;
+}
+
+async function registrar() {
+    const data = {
+        ruc: document.getElementById("ruc").value.trim(),
+        nombreempr: document.getElementById("nombreempr").value.trim(),
+        dni: document.getElementById("dni").value.trim(),
+        nombres: document.getElementById("nombres").value.trim(),
+        apellidos: document.getElementById("apellidos").value.trim()
+    };
+
+    if (!validarCampos(data)) return;
+
+    try {
+        const res = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-API-KEY": "1234567890"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+
+        if (res.status === 200 && result.resultado === 1) {
+            alert("✅ Registrado correctamente");
+            document.querySelectorAll("input").forEach(i => i.value = "");
+        } else {
+            alert("❌ Error: " + (result.error || "No se pudo registrar"));
+        }
+
+    } catch (error) {
+        alert("❌ Error de conexión con la API");
+        console.error(error);
+    }
+}
+</script>
+
+</body>
+</html>
