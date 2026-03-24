@@ -17,7 +17,15 @@ namespace RegistroServiciosApi.Middleware
 
         public async Task Invoke(HttpContext context)
         {
-            // 🔒 SOLO PROTEGER ENDPOINTS DE API
+            // 🔓 EXCEPCIÓN: Permitir el registro de usuarios sin API Key
+            // Esto permite que el formulario de registro_login.html funcione
+            if (context.Request.Path.StartsWithSegments("/api/usuario") && context.Request.Method == "POST")
+            {
+                await _next(context);
+                return;
+            }
+
+            // 🔒 PROTEGER EL RESTO DE ENDPOINTS DE LA API
             if (context.Request.Path.StartsWithSegments("/api"))
             {
                 if (!context.Request.Headers.TryGetValue("X-API-KEY", out var extractedApiKey))

@@ -1,0 +1,12 @@
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\publish\RegistroServiciosApi.exe
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\publish\appsettings.json
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\publish\RegistroServiciosApi.dll
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\publish\RegistroServiciosApi.deps.json
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\publish\RegistroServiciosApi.runtimeconfig.json
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\publish\RegistroServiciosApi.pdb
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\publish\System.Data.SqlClient.dll
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\publish\runtimes\win-arm64\native\sni.dll
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\publish\runtimes\win-x64\native\sni.dll
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\publish\runtimes\win-x86\native\sni.dll
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\publish\runtimes\unix\lib\netcoreapp2.1\System.Data.SqlClient.dll
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\publish\runtimes\win\lib\netcoreapp2.1\System.Data.SqlClient.dll

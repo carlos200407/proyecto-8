@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using System.Data;
 using System.Data.SqlClient;
 
@@ -13,38 +14,38 @@ public class LecturasController : ControllerBase
         _config = config;
     }
 
-    [HttpGet("lecturas")]
-    public async Task<IActionResult> GetLecturas(DateTime fecha)
+    // GET api/lecturas?fecha=2026-03-21
+    [HttpGet]
+    public async Task<IActionResult> GetLecturas([FromQuery] DateTime fecha)
     {
         var lista = new List<object>();
 
-        using (SqlConnection cn = new SqlConnection(_config.GetConnectionString("cn")))
+        using (SqlConnection cn = new SqlConnection(_config.GetConnectionString("SqlServer")))
         {
             await cn.OpenAsync();
 
-            // 🔴 SEMI AUTOMÁTICO (aquí está la clave)
+            // Procesar registros pendientes antes de consultar
             SqlCommand cmdProc = new SqlCommand("usp_ETL_ProcesarTrasRelo", cn);
             cmdProc.CommandType = CommandType.StoredProcedure;
             await cmdProc.ExecuteNonQueryAsync();
 
-            // 🟢 CONSULTA
+            // Consultar lecturas por fecha
             SqlCommand cmd = new SqlCommand("usp_GET_LecturasPorFecha", cn);
             cmd.CommandType = CommandType.StoredProcedure;
-            cmd.Parameters.AddWithValue("@Fecha", fecha);
+            cmd.Parameters.AddWithValue("@Fecha", fecha.Date);
 
             SqlDataReader dr = await cmd.ExecuteReaderAsync();
-
             while (await dr.ReadAsync())
             {
                 lista.Add(new
                 {
+                    idlect     = dr["Idlect"],
                     fechahrreg = dr["Fechahrreg"],
-                    dni = dr["Dni"],
-                    apellidos = dr["Apellidos"],
-                    nombres = dr["Nombres"],
-                    empresa = dr["Empresa"],
-                    adicion = dr["Adicion"],
-                    idlect = dr["Idlect"]
+                    dni        = dr["Dni"],
+                    apellidos  = dr["Apellidos"],
+                    nombres    = dr["Nombres"],
+                    empresa    = dr["Empresa"],
+                    adicion    = dr["Adicion"]
                 });
             }
         }
@@ -52,22 +53,26 @@ public class LecturasController : ControllerBase
         return Ok(lista);
     }
 
-    [HttpPost("adicion")]
-    public async Task<IActionResult> UpdateAdicion([FromBody] dynamic data)
+    // PUT api/lecturas/adicion
+    [HttpPut("adicion")]
+    public async Task<IActionResult> UpdateAdicion([FromBody] AdicionDto data)
     {
-        using (SqlConnection cn = new SqlConnection(_config.GetConnectionString("cn")))
+        using (SqlConnection cn = new SqlConnection(_config.GetConnectionString("SqlServer")))
         {
             await cn.OpenAsync();
-
             SqlCommand cmd = new SqlCommand("usp_UPD_AdicionLectura", cn);
             cmd.CommandType = CommandType.StoredProcedure;
-
-            cmd.Parameters.AddWithValue("@Idlect", (int)data.idlect);
-            cmd.Parameters.AddWithValue("@Adicion", (int)data.adicion);
-
+            cmd.Parameters.AddWithValue("@Idlect",  data.Idlect);
+            cmd.Parameters.AddWithValue("@Adicion", data.Adicion);
             await cmd.ExecuteNonQueryAsync();
         }
 
-        return Ok();
+        return Ok(new { resultado = 1 });
     }
+}
+
+public class AdicionDto
+{
+    public int Idlect  { get; set; }
+    public int Adicion { get; set; }
 }

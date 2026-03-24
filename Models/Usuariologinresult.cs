@@ -1,0 +1,10 @@
+namespace RegistroServiciosApi.Models;
+
+public class UsuarioLoginResult
+{
+    public int Iduser { get; set; }
+    public string Codigo { get; set; } = string.Empty;
+    public string User { get; set; } = string.Empty;
+    public string Nombres { get; set; } = string.Empty;
+    public string? CorreoElectronico { get; set; }
+}

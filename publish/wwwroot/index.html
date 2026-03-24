@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Registro de Servicios</title>
+        <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+        <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body {
+                font-family: 'Nunito', Arial, sans-serif;
+                background: linear-gradient(135deg, #1e3c72, #2a5298);
+                color: white;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+            }
+            nav {
+                display: flex;
+                justify-content: flex-end;
+                align-items: center;
+                padding: 14px 32px;
+                background: rgba(255,255,255,0.06);
+                backdrop-filter: blur(6px);
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+            }
+            .btn-login-nav, .btn-logout-nav {
+                padding: 9px 26px;
+                background: white;
+                color: #2a5298;
+                border: none;
+                border-radius: 8px;
+                font-family: 'Nunito', sans-serif;
+                font-weight: 700;
+                font-size: 0.95rem;
+                cursor: pointer;
+                transition: background 0.2s, transform 0.15s;
+                box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            }
+            .btn-logout-nav { background: #ffeded; color: #d93025; }
+            
+            main { flex: 1; display: flex; align-items: center; justify-content: center; }
+            .card {
+                background: rgba(255,255,255,0.12);
+                padding: 38px 36px;
+                border-radius: 18px;
+                width: 420px;
+                text-align: center;
+                box-shadow: 0 10px 32px rgba(0,0,0,0.35);
+                backdrop-filter: blur(8px);
+                border: 1px solid rgba(255,255,255,0.15);
+                animation: fadeUp 0.5s ease both;
+            }
+            @keyframes fadeUp {
+                from { opacity: 0; transform: translateY(22px); }
+                to   { opacity: 1; transform: translateY(0); }
+            }
+            .card h1 { font-size: 1.7rem; font-weight: 800; margin-bottom: 10px; }
+            .card p { opacity: 0.88; margin-bottom: 22px; font-size: 1rem; }
+            
+            .btn-register {
+                display: block;
+                width: 100%;
+                padding: 12px;
+                background: white;
+                color: #2a5298;
+                border: none;
+                border-radius: 10px;
+                font-family: 'Nunito', sans-serif;
+                font-weight: 700;
+                font-size: 1rem;
+                text-decoration: none;
+                cursor: pointer;
+                transition: background 0.2s;
+            }
+            .btn-register:hover { background: #ddd; }
+            .btn-register.locked {
+                background: rgba(255,255,255,0.2);
+                color: rgba(255,255,255,0.5);
+                cursor: not-allowed;
+                pointer-events: none;
+            }
+    
+            /* MODAL STYLES */
+            .modal-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 28, 60, 0.72);
+                backdrop-filter: blur(4px);
+                z-index: 100;
+                align-items: center;
+                justify-content: center;
+            }
+            .modal-overlay.active { display: flex; }
+            .modal {
+                background: linear-gradient(160deg, #1e3c72 0%, #2a5298 100%);
+                border: 1px solid rgba(255,255,255,0.18);
+                border-radius: 18px;
+                padding: 38px 36px 28px;
+                width: 380px;
+                position: relative;
+                text-align: center;
+            }
+            .form-group { margin-bottom: 16px; text-align: left; }
+            .form-group label { display: block; font-size: 0.85rem; margin-bottom: 6px; }
+            .form-group input {
+                width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3);
+                background: rgba(255,255,255,0.1); color: white; outline: none;
+            }
+            .btn-submit {
+                width: 100%; padding: 12px; background: white; color: #2a5298;
+                border: none; border-radius: 10px; font-weight: 800; cursor: pointer;
+                transition: transform 0.2s;
+            }
+            .btn-submit:active { transform: scale(0.98); }
+    
+            /* NUEVO: ESTILO PARA EL LINK DE REGISTRO */
+            .modal-footer {
+                margin-top: 20px;
+                font-size: 0.85rem;
+                color: rgba(255,255,255,0.8);
+            }
+            .modal-footer a {
+                color: #ffffff;
+                font-weight: 700;
+                text-decoration: none;
+                border-bottom: 1px solid rgba(255,255,255,0.3);
+                transition: all 0.2s;
+            }
+            .modal-footer a:hover {
+                border-bottom: 1px solid white;
+                color: #dde8ff;
+            }
+        </style>
+    </head>
+    <body>
+    
+        <nav id="nav-content">
+            <button class="btn-login-nav" onclick="openModal()">🔐 Iniciar sesión</button>
+        </nav>
+    
+        <main>
+            <div class="card">
+                <h1>🚀 API Registro de Servicios</h1>
+                <p id="welcome-msg">Bienvenido al sistema de gestión de servicios.</p>
+                <a id="reg-link" class="btn-register locked" href="registrar.html">Registrar servicio</a>
+                <a id="visor-link" class="btn-register locked" href="visorser.html" style="margin-top:10px;">Ver registros</a>
+                <small id="lock-notice" style="display:block; margin-top:10px; font-size:0.75rem; color:#ffb3b3;">
+                    Debes iniciar sesión para acceder
+                </small>
+            </div>
+        </main>
+    
+        <div class="modal-overlay" id="loginModal" onclick="handleOverlayClick(event)">
+            <div class="modal">
+                <button style="position:absolute; top:10px; right:15px; background:none; border:none; color:white; cursor:pointer; font-size: 20px;" onclick="closeModal()">×</button>
+                <h2 style="margin-bottom: 20px;">🔐 Iniciar sesión</h2>
+    
+                <div class="form-group">
+                    <label>Usuario</label>
+                    <input type="text" id="email" placeholder="Ej: jperez">
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="password" placeholder="••••••••">
+                </div>
+                <button class="btn-submit" onclick="handleLogin()">Entrar</button>
+    
+                <div class="modal-footer">
+                    ¿No tienes cuenta? <a href="registro_login.html">Regístrate aquí</a>
+                </div>
+            </div>
+        </div>
+    
+        <script>
+            // 1. COMPROBAR ESTADO AL CARGAR LA PÁGINA
+            document.addEventListener('DOMContentLoaded', () => {
+                checkAuthStatus();
+            });
+    
+            function checkAuthStatus() {
+                const token    = localStorage.getItem('userToken');
+                const btnReg   = document.getElementById('reg-link');
+                const btnVisor = document.getElementById('visor-link');
+                const nav      = document.getElementById('nav-content');
+                const notice   = document.getElementById('lock-notice');
+                const msg      = document.getElementById('welcome-msg');
+    
+                if (token) {
+                    btnReg.classList.remove('locked');
+                    btnVisor.classList.remove('locked');
+                    notice.style.display = 'none';
+                    msg.innerText = "Sesión activa. Ya puedes registrar servicios.";
+                    nav.innerHTML = `<button class="btn-logout-nav" onclick="handleLogout()">Cerrar Sesión</button>`;
+                } else {
+                    btnReg.classList.add('locked');
+                    btnVisor.classList.add('locked');
+                    notice.style.display = 'block';
+                    msg.innerText = 'Bienvenido al sistema de gestión de servicios. Inicia sesión para comenzar.';
+                    nav.innerHTML = `<button class="btn-login-nav" onclick="openModal()">Iniciar sesión</button>`;
+                }
+            }
+    
+            // 2. LÓGICA DE LOGIN
+            async function handleLogin() {
+                const user = document.getElementById('email').value.trim();
+                const pass = document.getElementById('password').value.trim();
+
+                if (!user || !pass) { alert('Por favor completa todos los campos.'); return; }
+
+                try {
+                    const res = await fetch('http://localhost:5000/api/registro/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-API-KEY': '1234567890'
+                        },
+                        body: JSON.stringify({ user, password: pass })
+                    });
+
+                    if (res.ok) {
+                        const data = await res.json();
+                        localStorage.setItem('userToken', data.token);
+                        localStorage.setItem('userName', data.nombres);
+                        alert('Bienvenido, ' + data.nombres + '!');
+                        closeModal();
+                        window.location.href = 'visorser.html';
+                    } else {
+                        const err = await res.json();
+                        alert('Credenciales incorrectas: ' + (err.error || 'Usuario o password invalido'));
+                    }
+                } catch (e) {
+                    alert('Error de conexion con el servidor.');
+                    console.error(e);
+                }
+            }
+    
+    
+            // 3. LÓGICA DE CIERRE DE SESIÓN
+            function handleLogout() {
+                localStorage.removeItem('userToken');
+                alert('Has cerrado sesión.');
+                location.reload(); 
+            }
+    
+            // Funciones del Modal
+            function openModal() { document.getElementById('loginModal').classList.add('active'); }
+            function closeModal() { document.getElementById('loginModal').classList.remove('active'); }
+            function handleOverlayClick(e) { if (e.target.id === 'loginModal') closeModal(); }
+        </script>
+    </body>
+    </html>

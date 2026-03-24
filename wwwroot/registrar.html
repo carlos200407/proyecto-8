@@ -2,142 +2,219 @@
 <html lang="es">
 <head>
     <script>
-        // 🛡️ GUARDIÁN DE LA PÁGINA (Ejecución inmediata)
         if (!localStorage.getItem('userToken')) {
-            window.location.href = "index.html"; 
+            window.location.href = "index.html";
         }
     </script>
-    <meta charset="UTF-8">   
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registrar Servicio</title>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-    
     <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
             font-family: 'Nunito', sans-serif;
-            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
             color: white;
-            text-align: center;
-            margin: 0;
-            padding-top: 50px;
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
-        .form {
-            background: rgba(255, 255, 255, 0.12);
-            backdrop-filter: blur(10px);
-            padding: 30px;
-            width: 420px;
-            margin: auto;
-            border-radius: 18px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            border: 1px solid rgba(255,255,255,0.1);
+        /* NAV */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 32px;
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(6px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
         }
 
-        .grupo {
+        .nav-brand {
+            font-size: 0.95rem;
+            font-weight: 700;
+            opacity: 0.75;
+        }
+
+        .nav-actions { display: flex; gap: 12px; align-items: center; }
+
+        .btn-nav {
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: none;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-nav-back   { background: rgba(255,255,255,0.15); color: white; }
+        .btn-nav-back:hover { background: rgba(255,255,255,0.25); transform: translateY(-1px); }
+        .btn-nav-logout { background: #ffeded; color: #d93025; }
+        .btn-nav-logout:hover { background: #ffd6d6; transform: translateY(-1px); }
+
+        /* MAIN */
+        main {
+            flex: 1;
             display: flex;
             align-items: center;
-            margin-top: 15px;
+            justify-content: center;
+            padding: 40px 20px;
         }
 
-        .grupo label {
-            width: 100px;
-            text-align: left;
-            font-size: 14px;
-            font-weight: 600;
+        .card {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(10px);
+            padding: 36px 38px 32px;
+            width: 460px;
+            border-radius: 20px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+            border: 1px solid rgba(255,255,255,0.15);
+            animation: fadeUp 0.45s ease both;
         }
 
-        .grupo input {
-            flex: 1;
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid rgba(255,255,255,0.2);
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .card-header .icon { font-size: 2rem; display: block; margin-bottom: 8px; }
+
+        .card-header h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .card-header p {
+            font-size: 0.88rem;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+
+        /* FORM */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.8;
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 9px;
+            border: 1px solid rgba(255,255,255,0.22);
             background: rgba(255,255,255,0.1);
             color: white;
             outline: none;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.95rem;
+            transition: background 0.2s, border-color 0.2s;
         }
 
-        .grupo input:focus {
-            background: rgba(255,255,255,0.2);
-            border-color: white;
+        .form-group input::placeholder { color: rgba(255,255,255,0.3); }
+
+        .form-group input:focus {
+            background: rgba(255,255,255,0.18);
+            border-color: rgba(255,255,255,0.6);
         }
 
-        button.btn-guardar {
+        /* Fila de dos columnas */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .btn-guardar {
             width: 100%;
-            padding: 12px;
-            margin-top: 25px;
+            padding: 13px;
+            margin-top: 22px;
             border-radius: 10px;
             border: none;
-            background-color: white;
+            background: white;
             color: #1e3c72;
             cursor: pointer;
+            font-family: 'Nunito', sans-serif;
             font-weight: 800;
-            font-size: 16px;
-            transition: 0.3s;
+            font-size: 1rem;
+            transition: background 0.2s, transform 0.15s;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.2);
         }
 
-        button.btn-guardar:hover {
-            background-color: #dde8ff;
-            transform: translateY(-2px);
-        }
-
-        .nav-links {
-            margin-top: 25px;
-        }
-
-        a, .btn-logout {
-            color: #a8c4ff;
-            text-decoration: none;
-            font-size: 14px;
-            margin: 0 15px;
-            cursor: pointer;
-            background: none;
-            border: none;
-            font-family: inherit;
-        }
-
-        a:hover, .btn-logout:hover {
-            color: white;
-            text-decoration: underline;
-        }
+        .btn-guardar:hover  { background: #dde8ff; transform: translateY(-2px); }
+        .btn-guardar:active { transform: scale(0.98); }
+        .btn-guardar:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
     </style>
 </head>
 <body>
 
-<h2>🚀 Registrar Nuevo Servicio</h2>
-
-<div class="form">
-    <div class="grupo">
-        <label>RUC:</label>
-        <input type="text" id="ruc" maxlength="11" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+<nav>
+    <span class="nav-brand">🔧 Registro de Servicios</span>
+    <div class="nav-actions">
+        <a class="btn-nav btn-nav-back" href="index.html">⬅ Volver</a>
+        <button class="btn-nav btn-nav-logout" onclick="logout()">🚪 Cerrar Sesión</button>
     </div>
+</nav>
 
-    <div class="grupo">
-        <label>Empresa:</label>
-        <input type="text" id="nombreempr">
+<main>
+    <div class="card">
+        <div class="card-header">
+            <span class="icon">🏢</span>
+            <h2>Registrar Nuevo Servicio</h2>
+            <p>Completa los datos de la empresa</p>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>RUC</label>
+                <input type="text" id="ruc" maxlength="11" placeholder="00000000000"
+                       oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+            </div>
+            <div class="form-group">
+                <label>DNI</label>
+                <input type="text" id="dni" maxlength="8" placeholder="00000000"
+                       oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Empresa</label>
+            <input type="text" id="nombreempr" placeholder="Nombre de la empresa">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Nombres</label>
+                <input type="text" id="nombres" placeholder="Nombres">
+            </div>
+            <div class="form-group">
+                <label>Apellidos</label>
+                <input type="text" id="apellidos" placeholder="Apellidos">
+            </div>
+        </div>
+
+        <button class="btn-guardar" id="btnGuardar" onclick="registrar()">💾 Guardar Registro</button>
     </div>
-
-    <div class="grupo">
-        <label>DNI:</label>
-        <input type="text" id="dni" maxlength="8" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
-    </div>
-
-    <div class="grupo">
-        <label>Nombres:</label>
-        <input type="text" id="nombres">
-    </div>
-
-    <div class="grupo">
-        <label>Apellidos:</label>
-        <input type="text" id="apellidos">
-    </div>
-
-    <button class="btn-guardar" onclick="registrar()">Guardar Registro</button>
-</div>
-
-<div class="nav-links">
-    <a href="index.html">⬅ Volver al Inicio</a>
-    <button class="btn-logout" onclick="logout()">🚪 Cerrar Sesión</button>
-</div>
+</main>
 
 <script>
 const API_URL = "http://localhost:5000/api/Registro";
@@ -165,14 +242,18 @@ function validarCampos(data) {
 
 async function registrar() {
     const data = {
-        ruc: document.getElementById("ruc").value.trim(),
+        ruc:        document.getElementById("ruc").value.trim(),
         nombreempr: document.getElementById("nombreempr").value.trim(),
-        dni: document.getElementById("dni").value.trim(),
-        nombres: document.getElementById("nombres").value.trim(),
-        apellidos: document.getElementById("apellidos").value.trim()
+        dni:        document.getElementById("dni").value.trim(),
+        nombres:    document.getElementById("nombres").value.trim(),
+        apellidos:  document.getElementById("apellidos").value.trim()
     };
 
     if (!validarCampos(data)) return;
+
+    const btn = document.getElementById("btnGuardar");
+    btn.disabled = true;
+    btn.textContent = "Guardando...";
 
     try {
         const res = await fetch(API_URL, {
@@ -180,7 +261,6 @@ async function registrar() {
             headers: {
                 "Content-Type": "application/json",
                 "X-API-KEY": "1234567890",
-                // 🔑 PASAMOS EL TOKEN PARA QUE LA API SEPA QUIÉN ERES
                 "Authorization": `Bearer ${localStorage.getItem('userToken')}`
             },
             body: JSON.stringify(data)
@@ -188,21 +268,25 @@ async function registrar() {
 
         const result = await res.json();
 
-        // Ajustamos la condición según lo que responda tu API (status 200 o 201)
         if (res.ok) {
             alert("✅ Registrado correctamente");
-            // Limpia los campos
             document.querySelectorAll("input").forEach(input => input.value = "");
         } else {
             alert("❌ Error: " + (result.error || "No se pudo registrar"));
         }
-
     } catch (error) {
         alert("❌ Error de conexión con la API local");
         console.error(error);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 Guardar Registro";
     }
 }
-</script>
 
+// Enter para guardar
+document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') registrar();
+});
+</script>
 </body>
 </html>

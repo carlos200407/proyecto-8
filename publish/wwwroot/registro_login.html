@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Usuario</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(8px);
+            padding: 38px 36px 28px;
+            border-radius: 18px;
+            width: 420px;
+            text-align: center;
+            box-shadow: 0 10px 32px rgba(0,0,0,0.35);
+            border: 1px solid rgba(255,255,255,0.15);
+            animation: fadeUp 0.5s ease both;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(22px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .card h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 22px; }
+        .form-group { margin-bottom: 16px; text-align: left; }
+        .form-group label { display: block; font-size: 0.85rem; margin-bottom: 6px; font-weight: 600; }
+        .form-group input {
+            width: 100%; padding: 10px; border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            color: white; outline: none;
+            font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .form-group input::placeholder { color: rgba(255,255,255,0.4); }
+        .form-group input:focus { background: rgba(255,255,255,0.2); border-color: white; }
+        .btn-submit {
+            width: 100%; padding: 12px; background: white; color: #2a5298;
+            border: none; border-radius: 10px; font-family: 'Nunito', sans-serif;
+            font-weight: 800; font-size: 1rem; cursor: pointer;
+            transition: background 0.2s, transform 0.15s; margin-top: 6px;
+        }
+        .btn-submit:hover { background: #dde8ff; transform: translateY(-2px); }
+        .btn-submit:active { transform: scale(0.98); }
+        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .modal-footer { margin-top: 20px; font-size: 0.85rem; color: rgba(255,255,255,0.8); }
+        .modal-footer a {
+            color: #ffffff; font-weight: 700; text-decoration: none;
+            border-bottom: 1px solid rgba(255,255,255,0.3); transition: all 0.2s;
+        }
+        .modal-footer a:hover { border-bottom: 1px solid white; color: #dde8ff; }
+        .toast {
+            position: fixed; bottom: 24px; left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: rgba(30,60,114,0.95);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px; padding: 12px 20px; font-size: 13px;
+            font-family: 'Nunito', sans-serif;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+            z-index: 100; white-space: nowrap;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>Crear cuenta</h2>
+
+    <div class="form-group">
+        <label>Nombre completo</label>
+        <input type="text" id="nombre" placeholder="Ej: Juan Pérez" autocomplete="name">
+    </div>
+    <div class="form-group">
+        <label>Usuario</label>
+        <input type="text" id="usuario" placeholder="Ej: jperez" autocomplete="username">
+    </div>
+    <div class="form-group">
+        <label>Correo electrónico</label>
+        <input type="email" id="email" placeholder="juan@ejemplo.com" autocomplete="email">
+    </div>
+    <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+    </div>
+
+    <button class="btn-submit" id="btnRegistrar" onclick="registrar()">Crear cuenta</button>
+
+    <div class="modal-footer">
+        ¿Ya tienes cuenta? <a href="index.html">Iniciar sesión</a>
+    </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>
+    function showToast(msg) {
+        const toast = document.getElementById("toast");
+        document.getElementById("toastMsg").textContent = msg;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3500);
+    }
+
+    function setLoading(loading) {
+        const btn = document.getElementById("btnRegistrar");
+        btn.disabled = loading;
+        btn.textContent = loading ? "Registrando..." : "Crear cuenta";
+    }
+
+    async function registrar() {
+        const nombre   = document.getElementById("nombre").value.trim();
+        const usuario  = document.getElementById("usuario").value.trim();
+        const email    = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value.trim();
+
+        if (!nombre || !usuario || !email || !password) {
+            showToast("⚠️ Completa todos los campos."); return;
+        }
+        if (password.length < 6) {
+            showToast("⚠️ La contraseña debe tener al menos 6 caracteres."); return;
+        }
+
+        const data = {
+            nombres:           nombre,
+            user:              usuario,
+            correoElectronico: email,
+            password:          password,
+            codigo:            "USR-NEW",
+            estado:            1
+        };
+
+        setLoading(true);
+        try {
+            const res = await fetch("http://localhost:5000/api/registro/usuario", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-API-KEY": "1234567890"
+                },
+                body: JSON.stringify(data)
+            });
+
+            if (res.ok) {
+                showToast("✅ Usuario registrado exitosamente.");
+                setTimeout(() => window.location.href = "index.html", 1800);
+            } else {
+                const errorData = await res.json();
+                showToast("❌ " + (errorData.error || "No se pudo guardar"));
+            }
+        } catch (error) {
+            showToast("❌ Error de conexión con el servidor.");
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    document.addEventListener("keydown", e => { if (e.key === "Enter") registrar(); });
+</script>
+</body>
+</html>
