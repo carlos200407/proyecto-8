@@ -1,6 +1,5 @@
+using Microsoft.Data.SqlClient;
 using System.Data;
-using System.Data.SqlClient;
-using Microsoft.Extensions.Configuration;
 using RegistroServiciosApi.Models;
 
 namespace RegistroServiciosApi.Services;
@@ -11,105 +10,64 @@ public class RegistroServicioRepository : IRegistroServicioRepository
 
     public RegistroServicioRepository(IConfiguration configuration)
     {
-        _connectionString = configuration.GetConnectionString("SqlServer")
-                           ?? throw new InvalidOperationException("Connection string 'SqlServer' not found.");
+        _connectionString = configuration.GetConnectionString("DefaultConnection") ?? "";
     }
 
-    // ─── REGISTRAR EMPRESA en Tras_relo ───────────────────────────────────────
     public async Task<int> RegistrarAsync(RegistroServicioRequest request, CancellationToken cancellationToken = default)
     {
-        await using var connection = new SqlConnection(_connectionString);
-        await using var command = new SqlCommand("Acer_regservi", connection)
-        {
-            CommandType = CommandType.StoredProcedure
-        };
-
-        command.Parameters.Add(new SqlParameter("@Ruc",        SqlDbType.VarChar, 15)  { Value = request.Ruc });
-        command.Parameters.Add(new SqlParameter("@Nombreempr", SqlDbType.VarChar, 100) { Value = request.Nombreempr });
-        command.Parameters.Add(new SqlParameter("@DNI",        SqlDbType.VarChar, 20)  { Value = request.Dni });
-        command.Parameters.Add(new SqlParameter("@Nombres",    SqlDbType.VarChar, 100) { Value = request.Nombres });
-        command.Parameters.Add(new SqlParameter("@Apellidos",  SqlDbType.VarChar, 100) { Value = request.Apellidos });
-        command.Parameters.Add(new SqlParameter("@fechaHrreg", SqlDbType.DateTime)     { Value = request.FechaHrreg });
-        command.Parameters.Add(new SqlParameter("@numreloj",   SqlDbType.VarChar, 25)  { Value = request.Numreloj });
-        command.Parameters.Add(new SqlParameter("@estado",     SqlDbType.Int)          { Value = request.Estado });
-        command.Parameters.Add(new SqlParameter("@obser",      SqlDbType.VarChar)      { Value = (object?)request.Obser ?? DBNull.Value });
-        command.Parameters.Add(new SqlParameter("@fechin",     SqlDbType.DateTime)     { Value = request.Fechin });
-
+        using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        var result = await command.ExecuteScalarAsync(cancellationToken);
-        return ToInt(result);
+        using var command = new SqlCommand("usp_INS_TrasRelo", connection);
+        command.CommandType = CommandType.StoredProcedure;
+        command.Parameters.AddWithValue("@Ruc", request.Ruc);
+        command.Parameters.AddWithValue("@Nombreempr", request.Nombreempr);
+        command.Parameters.AddWithValue("@Dni", request.Dni);
+        command.Parameters.AddWithValue("@Nombres", request.Nombres);
+        command.Parameters.AddWithValue("@Apellidos", request.Apellidos);
+        command.Parameters.AddWithValue("@Numreloj", request.Numreloj);
+        command.Parameters.AddWithValue("@FechaHrreg", request.FechaHrreg);
+        return await command.ExecuteNonQueryAsync(cancellationToken) > 0 ? 1 : 0;
     }
 
-    // ─── REGISTRAR USUARIO en Usuarioserv ─────────────────────────────────────
     public async Task<int> RegistrarUsuarioAsync(RegistroServicioRequest request, CancellationToken cancellationToken = default)
     {
-        await using var connection = new SqlConnection(_connectionString);
-        await using var command = new SqlCommand("Acer_UsuarioServ", connection)
-        {
-            CommandType = CommandType.StoredProcedure
-        };
-
-        command.Parameters.Add(new SqlParameter("@Codigo",             SqlDbType.VarChar, 50)  { Value = request.Codigo ?? "USR-NEW" });
-        command.Parameters.Add(new SqlParameter("@User",               SqlDbType.VarChar, 50)  { Value = request.User });
-        command.Parameters.Add(new SqlParameter("@Password",           SqlDbType.VarChar, 255) { Value = request.Password });
-        command.Parameters.Add(new SqlParameter("@Nombres",            SqlDbType.VarChar, 100) { Value = request.Nombres });
-        command.Parameters.Add(new SqlParameter("@Estado",             SqlDbType.Int)          { Value = request.Estado });
-        command.Parameters.Add(new SqlParameter("@correo_electronico", SqlDbType.VarChar, 155) { Value = (object?)request.CorreoElectronico ?? DBNull.Value });
-
+        using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        var result = await command.ExecuteScalarAsync(cancellationToken);
-        return ToInt(result);
+        using var command = new SqlCommand("usp_INS_UsuarioServ", connection);
+        command.CommandType = CommandType.StoredProcedure;
+        command.Parameters.AddWithValue("@Nombres", request.Nombres);
+        command.Parameters.AddWithValue("@Usuario", request.User);
+        command.Parameters.AddWithValue("@Password", request.Password);
+        command.Parameters.AddWithValue("@Codigo", request.Codigo ?? (object)DBNull.Value);
+        try { return await command.ExecuteNonQueryAsync(cancellationToken) > 0 ? 1 : 0; }
+        catch { return -1; }
     }
 
-    // ─── LOGIN ────────────────────────────────────────────────────────────────
     public async Task<UsuarioLoginResult?> LoginAsync(string user, string password, CancellationToken cancellationToken = default)
     {
-        await using var connection = new SqlConnection(_connectionString);
-        await using var command = new SqlCommand("Acer_LoginUsuario", connection)
-        {
-            CommandType = CommandType.StoredProcedure
-        };
-
-        command.Parameters.Add(new SqlParameter("@User",     SqlDbType.VarChar, 50)  { Value = user });
-        command.Parameters.Add(new SqlParameter("@Password", SqlDbType.VarChar, 255) { Value = password });
-
+        using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-
+        using var command = new SqlCommand("SELECT iduser, usuario, nombres FROM Usuarioserv WHERE usuario = @user AND password = @pass AND estado = 1", connection);
+        command.Parameters.AddWithValue("@user", user);
+        command.Parameters.AddWithValue("@pass", password);
+        using var reader = await command.ExecuteReaderAsync(cancellationToken);
         if (await reader.ReadAsync(cancellationToken))
         {
-            if (reader["Iduser"] == DBNull.Value) return null; // credenciales incorrectas
-
-            return new UsuarioLoginResult
-            {
-                Iduser             = Convert.ToInt32(reader["Iduser"]),
-                Codigo             = reader["Codigo"]?.ToString() ?? "",
-                User               = reader["User"]?.ToString() ?? "",
-                Nombres            = reader["Nombres"]?.ToString() ?? "",
-                CorreoElectronico  = reader["correo_electronico"]?.ToString()
+            return new UsuarioLoginResult {
+                Iduser = Convert.ToInt32(reader["iduser"]),
+                User = reader["usuario"].ToString() ?? "",
+                Nombres = reader["nombres"].ToString() ?? ""
             };
         }
-
         return null;
     }
 
-    // ─── ETL ──────────────────────────────────────────────────────────────────────
     public async Task EjecutarETLAsync(CancellationToken cancellationToken = default)
     {
-        await using var connection = new SqlConnection(_connectionString);
-        await using var command = new SqlCommand("usp_ETL_ProcesarTrasRelo", connection)
-        {
-            CommandType = CommandType.StoredProcedure
-        };
+        using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
+        using var command = new SqlCommand("usp_ETL_ProcesarTrasRelo", connection);
+        command.CommandType = CommandType.StoredProcedure;
         await command.ExecuteNonQueryAsync(cancellationToken);
-    }
-
-    // ─── Helper ───────────────────────────────────────────────────────────────
-    private static int ToInt(object? result)
-    {
-        if (result is int i) return i;
-        if (result is null || result == DBNull.Value) return 0;
-        return Convert.ToInt32(result);
     }
 }

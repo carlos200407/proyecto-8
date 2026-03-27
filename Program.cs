@@ -7,14 +7,15 @@ using RegistroServiciosApi.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// 1. SERVICIOS
 builder.Services.AddControllers();
 
-// CORS
+// CORS: Configuración permisiva para desarrollo
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("PermitirFrontIis", policy =>
+    options.AddPolicy("PermitirTodo", policy =>
     {
-        policy.WithOrigins("http://localhost:8081","http://localhost:5005")
+        policy.AllowAnyOrigin()
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -24,18 +25,26 @@ builder.Services.AddScoped<IRegistroServicioRepository, RegistroServicioReposito
 
 var app = builder.Build();
 
-app.UseCors("PermitirFrontIis");
+// 2. PIPELINE DE CONFIGURACIÓN (EL ORDEN ES VITAL)
 
-app.UseHttpsRedirection();
+// Habilitar CORS antes que cualquier otro middleware que maneje rutas
+app.UseCors("PermitirTodo");
 
-//app.UseMiddleware<ApiKeyMiddleware>();
+// Si el API corre en HTTP local, a veces esta línea causa problemas de redirección infinita en navegadores
+// app.UseHttpsRedirection(); 
 
+// ARCHIVOS ESTÁTICOS: Para que cargue tu index.html o certificado.html si están en wwwroot
 app.UseDefaultFiles();
+app.UseStaticFiles();
 
-app.UseStaticFiles();   // 👈 ESTA LINEA ES LA NUEVA
+// MIDDLEWARE DE API KEY
+// Lo dejamos activo, pero asegúrate de que tus controladores tengan rutas públicas 
+// o de enviar el header 'X-Api-Key' en tu JS.
+app.UseMiddleware<ApiKeyMiddleware>();
 
 app.UseAuthorization();
 
 app.MapControllers();
 
-app.Run("http://localhost:5005");
+// Ejecución limpia
+app.Run();

@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using RegistroServiciosApi.Models;
 using RegistroServiciosApi.Services;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace RegistroServiciosApi.Controllers;
 
@@ -33,8 +36,8 @@ public class RegistroController : ControllerBase
         try
         {
             request.FechaHrreg = DateTime.Now;
-            request.Fechin     = DateTime.Now;
-            request.Estado     = 1;
+            request.Fechin = DateTime.Now;
+            request.Estado = 1;
 
             if (string.IsNullOrEmpty(request.Numreloj))
                 request.Numreloj = "R-" + DateTime.Now.ToString("yyyyMMddHHmmss");
@@ -43,7 +46,7 @@ public class RegistroController : ControllerBase
 
             if (resultado == 1)
             {
-                // ✅ ETL automático: mover de Tras_relo a Lectrelo inmediatamente
+                // ✅ ETL automático inmediato
                 await _repository.EjecutarETLAsync(cancellationToken);
                 return Ok(new { resultado = 1 });
             }
@@ -77,9 +80,9 @@ public class RegistroController : ControllerBase
 
             return resultado switch
             {
-                1  => Ok(new { resultado = 1, mensaje = "Usuario registrado correctamente" }),
+                1 => Ok(new { resultado = 1, mensaje = "Usuario registrado correctamente" }),
                 -1 => Conflict(new { error = "El usuario ya existe" }),
-                _  => StatusCode(500, new { resultado = 0 })
+                _ => StatusCode(500, new { resultado = 0 })
             };
         }
         catch (Exception ex)
@@ -105,9 +108,9 @@ public class RegistroController : ControllerBase
 
             return Ok(new
             {
-                token   = $"TOKEN-{usuario.Iduser}-{Guid.NewGuid():N}",
-                iduser  = usuario.Iduser,
-                user    = usuario.User,
+                token = $"TOKEN-{usuario.Iduser}-{Guid.NewGuid():N}",
+                iduser = usuario.Iduser,
+                user = usuario.User,
                 nombres = usuario.Nombres
             });
         }
@@ -118,7 +121,7 @@ public class RegistroController : ControllerBase
     }
 }
 
-// Modelo para el body del login
+// Modelo para el body del login con soporte para nulabilidad
 public class LoginRequest
 {
     public string User { get; set; } = string.Empty;

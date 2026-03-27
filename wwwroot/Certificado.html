@@ -1,30 +1,229 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-    <title>Certificados</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Certificados - Carlos Daniel</title>
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at center, #1e3a8a 0%, #172554 100%);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .main-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h1, h2 { text-align: center; margin-bottom: 25px; }
+        h2 { font-size: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+
+        form { display: flex; flex-direction: column; gap: 15px; }
+        .form-row { display: flex; gap: 15px; }
+        .form-group { flex: 1; }
+
+        label { display: block; margin-bottom: 5px; font-size: 13px; color: #cbd5e1; }
+
+        input[type="text"], input[type="date"], textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            box-sizing: border-box;
+        }
+
+        /* Indicador de persona encontrada */
+        #persona_encontrada {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid #22c55e;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none; /* Se muestra al buscar */
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background-color: white;
+            color: #1e3a8a;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-submit:disabled { background-color: #94a3b8; cursor: not-allowed; }
+        
+        .btn-search { width: auto; background: transparent; color: white; border: 1px solid white; }
+    </style>
 </head>
 <body>
 
-<h2>Buscar Persona</h2>
+    <div class="main-container">
+        <h1>Certificados</h1>
 
-<input type="text" id="dni" placeholder="DNI">
-<button onclick="buscar()">Buscar</button>
+        <section>
+            <h2>1. Identificar Persona</h2>
+            <form id="formBuscarPersona">
+                <div class="form-row">
+                    <div class="form-group">
+                        <input type="text" id="dni_busqueda" placeholder="Ingrese DNI..." required>
+                    </div>
+                    <button type="submit" id="btnBuscar" class="btn-submit btn-search">Buscar</button>
+                </div>
+            </form>
+            <div id="persona_encontrada"></div>
+        </section>
 
-<div id="persona"></div>
+        <br>
 
-<hr>
+        <section>
+            <h2>2. Datos del Certificado</h2>
+            <form id="formSubirCertificado">
+                <input type="hidden" id="Idperson" name="Idperson">
 
-<h3>Subir Certificado</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Código</label>
+                        <input type="text" id="Codigo" name="Codigo" placeholder="CERT-001" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre del Certificado</label>
+                        <input type="text" id="Nombre" name="Nombre" placeholder="Ej: Seguridad" required>
+                    </div>
+                </div>
 
-<form id="form">
-    <input type="text" name="Codigo" placeholder="Código"><br>
-    <input type="text" name="Nombre" placeholder="Nombre"><br>
-    <input type="file" name="Pdf"><br>
-    <input type="file" name="Imagen"><br>
-    <button type="submit">Subir</button>
-</form>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Número de Registro</label>
+                        <input type="text" name="Numero" placeholder="REG-123">
+                    </div>
+                </div>
 
-<script src="certificados.js"></script>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Fecha Emisión</label>
+                        <input type="date" name="FechaEmision">
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha Vencimiento</label>
+                        <input type="date" name="FechaVencimiento">
+                    </div>
+                </div>
 
+                <div class="form-group">
+                    <label>Observación</label>
+                    <textarea name="Observacion"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>PDF (Documento)</label>
+                        <input type="file" name="Pdf" accept=".pdf">
+                    </div>
+                    <div class="form-group">
+                        <label>Imagen (Firma/Sello)</label>
+                        <input type="file" name="Imagen" accept="image/*">
+                    </div>
+                </div>
+
+                <button type="submit" id="btnSubir" class="btn-submit">Guardar Certificado</button>
+            </form>
+        </section>
+    </div>
+
+    <script>
+        // Cambia esto al puerto donde corras tu API
+        const API_BASE = "http://localhost:5005"; 
+
+        // --- BUSCAR PERSONA ---
+        document.getElementById('formBuscarPersona').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const dni = document.getElementById('dni_busqueda').value;
+            const btn = document.getElementById('btnBuscar');
+            const infoDiv = document.getElementById('persona_encontrada');
+
+            btn.disabled = true;
+            try {
+                // Ajusta esta ruta según tu controlador de Personal
+                const resp = await fetch(`${API_BASE}/api/personal/dni/${dni}`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    const id = data.idperson || data.Idperson;
+                    document.getElementById('Idperson').value = id;
+                    
+                    infoDiv.style.display = "block";
+                    infoDiv.innerHTML = `✅ <strong>Persona:</strong> ${data.nombres} ${data.apellidos}`;
+                } else {
+                    alert("Persona no encontrada");
+                    infoDiv.style.display = "none";
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Error conectando a la API de búsqueda");
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // --- SUBIR CERTIFICADO ---
+        document.getElementById('formSubirCertificado').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const idPerson = document.getElementById('Idperson').value;
+            if (!idPerson) {
+                alert("Debes buscar a una persona primero");
+                return;
+            }
+
+            const btn = document.getElementById('btnSubir');
+            const formData = new FormData(e.target);
+
+            btn.disabled = true;
+            btn.innerText = "Procesando...";
+
+            try {
+                const resp = await fetch(`${API_BASE}/api/certificados/upload`, {
+                    method: 'POST',
+                    body: formData // No enviar Headers de Content-Type, el navegador lo hace solo con FormData
+                });
+
+                const result = await resp.json();
+
+                if (resp.ok) {
+                    alert("¡Éxito! Certificado guardado.");
+                    e.target.reset();
+                    document.getElementById('persona_encontrada').style.display = "none";
+                } else {
+                    alert("Error: " + (result.details || "No se pudo guardar"));
+                }
+            } catch (err) {
+                alert("Error de red al intentar subir el archivo");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Guardar Certificado";
+            }
+        });
+    </script>
 </body>
 </html>

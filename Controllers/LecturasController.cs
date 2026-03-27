@@ -1,78 +1,105 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Data.SqlClient; // <-- Cambio clave
 using System.Data;
-using System.Data.SqlClient;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
-[Route("api/[controller]")]
-[ApiController]
-public class LecturasController : ControllerBase
+namespace RegistroServiciosApi.Controllers
 {
-    private readonly IConfiguration _config;
-
-    public LecturasController(IConfiguration config)
+    [Route("api/[controller]")]
+    [ApiController]
+    public class LecturasController : ControllerBase
     {
-        _config = config;
-    }
+        private readonly IConfiguration _config;
+        private readonly string? _connectionString;
 
-    // GET api/lecturas?fecha=2026-03-21
-    [HttpGet]
-    public async Task<IActionResult> GetLecturas([FromQuery] DateTime fecha)
-    {
-        var lista = new List<object>();
-
-        using (SqlConnection cn = new SqlConnection(_config.GetConnectionString("SqlServer")))
+        public LecturasController(IConfiguration config)
         {
-            await cn.OpenAsync();
+            _config = config;
+            // Asegúrate de que el nombre "DefaultConnection" coincida con tu appsettings.json
+            _connectionString = _config.GetConnectionString("DefaultConnection") ?? "";
+        }
 
-            // Procesar registros pendientes antes de consultar
-            SqlCommand cmdProc = new SqlCommand("usp_ETL_ProcesarTrasRelo", cn);
-            cmdProc.CommandType = CommandType.StoredProcedure;
-            await cmdProc.ExecuteNonQueryAsync();
+        [HttpGet]
+        public async Task<IActionResult> GetLecturas([FromQuery] DateTime fecha)
+        {
+            var lista = new List<object>();
 
-            // Consultar lecturas por fecha
-            SqlCommand cmd = new SqlCommand("usp_GET_LecturasPorFecha", cn);
-            cmd.CommandType = CommandType.StoredProcedure;
-            cmd.Parameters.AddWithValue("@Fecha", fecha.Date);
-
-            SqlDataReader dr = await cmd.ExecuteReaderAsync();
-            while (await dr.ReadAsync())
+            try 
             {
-                lista.Add(new
+                using (SqlConnection cn = new SqlConnection(_connectionString))
                 {
-                    idlect     = dr["Idlect"],
-                    fechahrreg = dr["Fechahrreg"],
-                    dni        = dr["Dni"],
-                    apellidos  = dr["Apellidos"],
-                    nombres    = dr["Nombres"],
-                    empresa    = dr["Empresa"],
-                    adicion    = dr["Adicion"]
-                });
+                    await cn.OpenAsync();
+
+                    // Procesar registros pendientes
+                    using (SqlCommand cmdProc = new SqlCommand("usp_ETL_ProcesarTrasRelo", cn))
+                    {
+                        cmdProc.CommandType = CommandType.StoredProcedure;
+                        await cmdProc.ExecuteNonQueryAsync();
+                    }
+
+                    // Consultar lecturas
+                    using (SqlCommand cmd = new SqlCommand("usp_GET_LecturasPorFecha", cn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@Fecha", fecha.Date);
+
+                        using (SqlDataReader dr = await cmd.ExecuteReaderAsync())
+                        {
+                            while (await dr.ReadAsync())
+                            {
+                                lista.Add(new
+                                {
+                                    idlect = dr["Idlect"],
+                                    fechahrreg = dr["Fechahrreg"],
+                                    dni = dr["Dni"],
+                                    apellidos = dr["Apellidos"]?.ToString(),
+                                    nombres = dr["Nombres"]?.ToString(),
+                                    empresa = dr["Empresa"]?.ToString(),
+                                    adicion = dr["Adicion"]
+                                });
+                            }
+                        }
+                    }
+                }
+                return Ok(lista);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error en lecturas", details = ex.Message });
             }
         }
 
-        return Ok(lista);
-    }
-
-    // PUT api/lecturas/adicion
-    [HttpPut("adicion")]
-    public async Task<IActionResult> UpdateAdicion([FromBody] AdicionDto data)
-    {
-        using (SqlConnection cn = new SqlConnection(_config.GetConnectionString("SqlServer")))
+        [HttpPut("adicion")]
+        public async Task<IActionResult> UpdateAdicion([FromBody] AdicionDto data)
         {
-            await cn.OpenAsync();
-            SqlCommand cmd = new SqlCommand("usp_UPD_AdicionLectura", cn);
-            cmd.CommandType = CommandType.StoredProcedure;
-            cmd.Parameters.AddWithValue("@Idlect",  data.Idlect);
-            cmd.Parameters.AddWithValue("@Adicion", data.Adicion);
-            await cmd.ExecuteNonQueryAsync();
+            try 
+            {
+                using (SqlConnection cn = new SqlConnection(_connectionString))
+                {
+                    await cn.OpenAsync();
+                    using (SqlCommand cmd = new SqlCommand("usp_UPD_AdicionLectura", cn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@Idlect", data.Idlect);
+                        cmd.Parameters.AddWithValue("@Adicion", data.Adicion);
+                        await cmd.ExecuteNonQueryAsync();
+                    }
+                }
+                return Ok(new { resultado = 1 });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error al actualizar", details = ex.Message });
+            }
         }
-
-        return Ok(new { resultado = 1 });
     }
-}
 
-public class AdicionDto
-{
-    public int Idlect  { get; set; }
-    public int Adicion { get; set; }
+    public class AdicionDto
+    {
+        public int Idlect { get; set; }
+        public int Adicion { get; set; }
+    }
 }

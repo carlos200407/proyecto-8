@@ -12,10 +12,7 @@ public class RegistroServicioRequest
     public int Estado { get; set; }
     public string? Obser { get; set; }
     public DateTime Fechin { get; set; }
-
-    // Usuario
     public string User { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
     public string? Codigo { get; set; }
-    public string? CorreoElectronico { get; set; }
 }
