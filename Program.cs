@@ -14,7 +14,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("PermitirFrontIis", policy =>
     {
-        policy.WithOrigins("http://localhost:8081")
+        policy.WithOrigins("http://localhost:8081","http://localhost:5005")
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -28,7 +28,7 @@ app.UseCors("PermitirFrontIis");
 
 app.UseHttpsRedirection();
 
-app.UseMiddleware<ApiKeyMiddleware>();
+//app.UseMiddleware<ApiKeyMiddleware>();
 
 app.UseDefaultFiles();
 
@@ -38,4 +38,4 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.Run();
+app.Run("http://localhost:5005");

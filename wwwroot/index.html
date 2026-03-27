@@ -209,7 +209,7 @@
                 if (!user || !pass) { alert('Por favor completa todos los campos.'); return; }
 
                 try {
-                    const res = await fetch('http://localhost:5000/api/registro/login', {
+                    const res = await fetch('/api/registro/login', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',

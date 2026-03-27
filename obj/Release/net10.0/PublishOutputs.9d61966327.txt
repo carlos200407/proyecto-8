@@ -1,0 +1,12 @@
+C:\publish\RegistroServiciosApi.exe
+C:\publish\appsettings.json
+C:\publish\RegistroServiciosApi.dll
+C:\publish\RegistroServiciosApi.deps.json
+C:\publish\RegistroServiciosApi.runtimeconfig.json
+C:\publish\RegistroServiciosApi.pdb
+C:\publish\System.Data.SqlClient.dll
+C:\publish\runtimes\win-arm64\native\sni.dll
+C:\publish\runtimes\win-x64\native\sni.dll
+C:\publish\runtimes\win-x86\native\sni.dll
+C:\publish\runtimes\unix\lib\netcoreapp2.1\System.Data.SqlClient.dll
+C:\publish\runtimes\win\lib\netcoreapp2.1\System.Data.SqlClient.dll

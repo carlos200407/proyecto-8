@@ -17,32 +17,15 @@ namespace RegistroServiciosApi.Middleware
 
         public async Task Invoke(HttpContext context)
         {
-            // 🔓 EXCEPCIÓN: Permitir el registro de usuarios sin API Key
-            // Esto permite que el formulario de registro_login.html funcione
-            if (context.Request.Path.StartsWithSegments("/api/usuario") && context.Request.Method == "POST")
+            // 🔥 RUTAS PÚBLICAS (SIN API KEY)
+            if (context.Request.Path.StartsWithSegments("/api/certificados") ||
+                context.Request.Path.StartsWithSegments("/api/personal"))
             {
                 await _next(context);
                 return;
             }
 
-            // 🔒 PROTEGER EL RESTO DE ENDPOINTS DE LA API
-            if (context.Request.Path.StartsWithSegments("/api"))
-            {
-                if (!context.Request.Headers.TryGetValue("X-API-KEY", out var extractedApiKey))
-                {
-                    context.Response.StatusCode = 401;
-                    await context.Response.WriteAsync("API Key missing");
-                    return;
-                }
-
-                if (!_apiKey.Equals(extractedApiKey))
-                {
-                    context.Response.StatusCode = 403;
-                    await context.Response.WriteAsync("Invalid API Key");
-                    return;
-                }
-            }
-
+            // Aquí iría el resto de tu lógica de validación
             await _next(context);
         }
     }

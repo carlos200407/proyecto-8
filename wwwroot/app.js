@@ -16,7 +16,7 @@ fechin: new Date().toISOString()
 
 try{
 
-let response = await fetch("http://localhost:5000/api/registro",{
+let response = await fetch("/api/registro",{
 method:"POST",
 headers:{
 "Content-Type":"application/json"

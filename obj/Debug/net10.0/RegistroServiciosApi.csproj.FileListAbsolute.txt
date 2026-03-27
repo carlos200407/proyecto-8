@@ -24,9 +24,6 @@ C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\rjsmrazor.dswa.cache.json
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\rjsmcshtml.dswa.cache.json
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\scopedcss\bundle\RegistroServiciosApi.styles.css
-C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\compressed\mzlgvfchzs-{0}-fm91cr8twg-fm91cr8twg.gz
-C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\compressed\67gskrotgy-{0}-n1onv2sl82-n1onv2sl82.gz
-C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\compressed\vmyhbtgh6w-{0}-fjdne08xxx-fjdne08xxx.gz
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\staticwebassets.build.json
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\staticwebassets.build.json.cache
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\staticwebassets.development.json
@@ -38,5 +35,8 @@ C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\RegistroServiciosApi.pdb
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\RegistroServiciosApi.genruntimeconfig.cache
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\ref\RegistroServiciosApi.dll
-C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\compressed\1focopahij-{0}-rwvrjvmzsf-rwvrjvmzsf.gz
-C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\compressed\hz65cnh5rp-{0}-53f9zirobb-53f9zirobb.gz
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\compressed\mzlgvfchzs-{0}-7gwtzo86y0-7gwtzo86y0.gz
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\compressed\1focopahij-{0}-d1bu752kk5-d1bu752kk5.gz
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\compressed\67gskrotgy-{0}-kqt9o1yvd3-kqt9o1yvd3.gz
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\compressed\vmyhbtgh6w-{0}-kw63zvobe4-kw63zvobe4.gz
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\compressed\hz65cnh5rp-{0}-0iz3n000ew-0iz3n000ew.gz
