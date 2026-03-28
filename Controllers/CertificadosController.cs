@@ -10,17 +10,20 @@ namespace RegistroServiciosApi.Controllers
     {
         private readonly IConfiguration _config;
         private readonly string _connectionString;
+        private readonly ILogger<CertificadosController> _logger;
 
-        public CertificadosController(IConfiguration config)
+        public CertificadosController(IConfiguration config, ILogger<CertificadosController> logger)
         {
             _config = config;
             _connectionString = _config.GetConnectionString("DefaultConnection") ?? "";
+            _logger = logger;
         }
 
         // ─── 1. LISTAR certificados de una persona ───────────────────────────
         [HttpGet("{idperson}")]
         public async Task<IActionResult> Get(int idperson)
         {
+            _logger.LogInformation("Listando certificados de Idperson={Idperson}", idperson);
             try
             {
                 using var connection = new SqlConnection(_connectionString);
@@ -44,23 +47,25 @@ namespace RegistroServiciosApi.Controllers
                 {
                     lista.Add(new
                     {
-                        Idcert          = reader["Idcert"],
-                        Codigo          = reader["Codigo"]?.ToString(),
-                        Nombre          = reader["Nombre"]?.ToString(),
-                        Numero          = reader["Numero"]?.ToString(),
-                        FechaEmision    = reader["FechaEmision"] == DBNull.Value ? null : ((DateTime)reader["FechaEmision"]).ToString("yyyy-MM-dd"),
-                        FechaVencimiento= reader["FechaVencimiento"] == DBNull.Value ? null : ((DateTime)reader["FechaVencimiento"]).ToString("yyyy-MM-dd"),
-                        Observacion     = reader["Observacion"]?.ToString(),
-                        FechaRegistro   = reader["FechaRegistro"] == DBNull.Value ? null : ((DateTime)reader["FechaRegistro"]).ToString("yyyy-MM-dd HH:mm"),
-                        TienePdf        = (int)reader["TienePdf"] == 1,
-                        TieneImagen     = (int)reader["TieneImagen"] == 1
+                        Idcert           = reader["Idcert"],
+                        Codigo           = reader["Codigo"]?.ToString(),
+                        Nombre           = reader["Nombre"]?.ToString(),
+                        Numero           = reader["Numero"]?.ToString(),
+                        FechaEmision     = reader["FechaEmision"] == DBNull.Value ? null : ((DateTime)reader["FechaEmision"]).ToString("yyyy-MM-dd"),
+                        FechaVencimiento = reader["FechaVencimiento"] == DBNull.Value ? null : ((DateTime)reader["FechaVencimiento"]).ToString("yyyy-MM-dd"),
+                        Observacion      = reader["Observacion"]?.ToString(),
+                        FechaRegistro    = reader["FechaRegistro"] == DBNull.Value ? null : ((DateTime)reader["FechaRegistro"]).ToString("yyyy-MM-dd HH:mm"),
+                        TienePdf         = (int)reader["TienePdf"] == 1,
+                        TieneImagen      = (int)reader["TieneImagen"] == 1
                     });
                 }
 
+                _logger.LogInformation("Se encontraron {Total} certificados para Idperson={Idperson}", lista.Count, idperson);
                 return Ok(lista);
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error al listar certificados de Idperson={Idperson}", idperson);
                 return StatusCode(500, new { message = "Error al obtener certificados", details = ex.Message });
             }
         }
@@ -71,6 +76,7 @@ namespace RegistroServiciosApi.Controllers
         {
             if (!Request.HasFormContentType) return BadRequest("Formato no soportado");
 
+            _logger.LogInformation("Iniciando subida de certificado");
             try
             {
                 var form = await Request.ReadFormAsync();
@@ -90,13 +96,20 @@ namespace RegistroServiciosApi.Controllers
                 if (pdfFile != null && pdfFile.Length > 0)
                 {
                     var ext = Path.GetExtension(pdfFile.FileName).ToLower();
-                    if (ext != ".pdf") return BadRequest(new { message = "Solo se permiten archivos PDF" });
+                    if (ext != ".pdf")
+                    {
+                        _logger.LogWarning("Archivo PDF rechazado: extensión no permitida '{Ext}'", ext);
+                        return BadRequest(new { message = "Solo se permiten archivos PDF" });
+                    }
                 }
                 if (imgFile != null && imgFile.Length > 0)
                 {
                     var ext = Path.GetExtension(imgFile.FileName).ToLower();
                     if (ext != ".jpg" && ext != ".jpeg" && ext != ".png")
+                    {
+                        _logger.LogWarning("Imagen rechazada: extensión no permitida '{Ext}'", ext);
                         return BadRequest(new { message = "Solo se permiten imágenes JPG o PNG" });
+                    }
                 }
 
                 using var connection = new SqlConnection(_connectionString);
@@ -112,8 +125,8 @@ namespace RegistroServiciosApi.Controllers
                 command.Parameters.AddWithValue("@Codigo",    codigo);
                 command.Parameters.AddWithValue("@Nombre",    nombre);
                 command.Parameters.AddWithValue("@Numero",    string.IsNullOrEmpty(numero) ? DBNull.Value : numero);
-                command.Parameters.AddWithValue("@FechaEmision",    string.IsNullOrEmpty(fechaEmision) ? DBNull.Value : DateTime.Parse(fechaEmision));
-                command.Parameters.AddWithValue("@FechaVencimiento", string.IsNullOrEmpty(fechaVenc) ? DBNull.Value : DateTime.Parse(fechaVenc));
+                command.Parameters.AddWithValue("@FechaEmision",     string.IsNullOrEmpty(fechaEmision) ? DBNull.Value : DateTime.Parse(fechaEmision));
+                command.Parameters.AddWithValue("@FechaVencimiento", string.IsNullOrEmpty(fechaVenc)    ? DBNull.Value : DateTime.Parse(fechaVenc));
                 command.Parameters.AddWithValue("@Observacion", string.IsNullOrEmpty(observacion) ? DBNull.Value : observacion);
 
                 if (pdfFile != null && pdfFile.Length > 0)
@@ -135,10 +148,12 @@ namespace RegistroServiciosApi.Controllers
                 await connection.OpenAsync();
                 await command.ExecuteNonQueryAsync();
 
+                _logger.LogInformation("Certificado guardado. Idperson={Idperson}, Codigo={Codigo}, Nombre={Nombre}", idperson, codigo, nombre);
                 return Ok(new { success = true, message = "Certificado guardado correctamente" });
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error al guardar certificado");
                 return StatusCode(500, new { success = false, message = "Error interno", details = ex.Message });
             }
         }
@@ -147,6 +162,7 @@ namespace RegistroServiciosApi.Controllers
         [HttpGet("pdf/{id}")]
         public async Task<IActionResult> GetPdf(int id)
         {
+            _logger.LogInformation("Descargando PDF de Idcert={Id}", id);
             try
             {
                 using var connection = new SqlConnection(_connectionString);
@@ -158,15 +174,20 @@ namespace RegistroServiciosApi.Controllers
                 using var reader = await command.ExecuteReaderAsync();
 
                 if (!await reader.ReadAsync() || reader["Pdf"] == DBNull.Value)
+                {
+                    _logger.LogWarning("PDF no encontrado para Idcert={Id}", id);
                     return NotFound(new { message = "PDF no encontrado" });
+                }
 
                 byte[] pdfBytes = (byte[])reader["Pdf"];
                 string nombre   = reader["Nombre"]?.ToString() ?? "certificado";
 
+                _logger.LogInformation("PDF descargado correctamente. Idcert={Id}, Nombre={Nombre}", id, nombre);
                 return File(pdfBytes, "application/pdf", $"{nombre}.pdf");
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error al descargar PDF de Idcert={Id}", id);
                 return StatusCode(500, new { message = "Error al descargar PDF", details = ex.Message });
             }
         }
@@ -175,6 +196,7 @@ namespace RegistroServiciosApi.Controllers
         [HttpGet("imagen/{id}")]
         public async Task<IActionResult> GetImagen(int id)
         {
+            _logger.LogInformation("Obteniendo imagen de Idcert={Id}", id);
             try
             {
                 using var connection = new SqlConnection(_connectionString);
@@ -186,13 +208,18 @@ namespace RegistroServiciosApi.Controllers
                 using var reader = await command.ExecuteReaderAsync();
 
                 if (!await reader.ReadAsync() || reader["Imagen"] == DBNull.Value)
+                {
+                    _logger.LogWarning("Imagen no encontrada para Idcert={Id}", id);
                     return NotFound(new { message = "Imagen no encontrada" });
+                }
 
                 byte[] imgBytes = (byte[])reader["Imagen"];
+                _logger.LogInformation("Imagen obtenida correctamente. Idcert={Id}", id);
                 return File(imgBytes, "image/jpeg");
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error al obtener imagen de Idcert={Id}", id);
                 return StatusCode(500, new { message = "Error al obtener imagen", details = ex.Message });
             }
         }
@@ -201,6 +228,7 @@ namespace RegistroServiciosApi.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
+            _logger.LogInformation("Eliminando certificado Idcert={Id}", id);
             try
             {
                 using var connection = new SqlConnection(_connectionString);
@@ -212,12 +240,17 @@ namespace RegistroServiciosApi.Controllers
                 int filas = await command.ExecuteNonQueryAsync();
 
                 if (filas == 0)
+                {
+                    _logger.LogWarning("Certificado Idcert={Id} no encontrado al intentar eliminar", id);
                     return NotFound(new { message = "Certificado no encontrado" });
+                }
 
+                _logger.LogInformation("Certificado Idcert={Id} eliminado correctamente", id);
                 return Ok(new { success = true, message = $"Certificado {id} eliminado" });
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error al eliminar certificado Idcert={Id}", id);
                 return StatusCode(500, new { message = "Error al eliminar", details = ex.Message });
             }
         }
