@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión de Certificados - Carlos Daniel</title>
+    <title>Gestión de Certificados</title>
     <style>
-        /* --- ESTILOS GENERALES --- */
         body {
             margin: 0;
             padding: 20px;
@@ -14,216 +13,468 @@
             color: white;
             display: flex;
             justify-content: center;
-            align-items: flex-start;
             min-height: 100vh;
         }
 
         .main-container {
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255,255,255,0.05);
             backdrop-filter: blur(10px);
             padding: 40px;
             border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.37);
             width: 100%;
-            max-width: 600px;
+            max-width: 900px;
+            height: fit-content;
         }
 
-        h1, h2 { text-align: center; margin-bottom: 25px; }
-        h2 { font-size: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+        h1 { text-align: center; margin-bottom: 30px; }
+        h2 {
+            font-size: 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
 
-        form { display: flex; flex-direction: column; gap: 15px; }
+        section { margin-bottom: 35px; }
+
         .form-row { display: flex; gap: 15px; }
-        .form-group { flex: 1; }
+        .form-group { flex: 1; display: flex; flex-direction: column; gap: 5px; }
 
-        label { display: block; margin-bottom: 5px; font-size: 13px; color: #cbd5e1; }
+        label { font-size: 13px; color: #cbd5e1; }
 
-        input[type="text"], input[type="date"], textarea {
-            width: 100%;
-            padding: 12px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+        input[type="text"],
+        input[type="date"],
+        textarea {
+            padding: 10px 12px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
             border-radius: 8px;
             color: white;
+            font-size: 14px;
+            width: 100%;
             box-sizing: border-box;
         }
 
-        /* Indicador de persona encontrada */
-        #persona_encontrada {
-            background: rgba(34, 197, 94, 0.2);
-            border: 1px solid #22c55e;
-            padding: 10px;
+        textarea { resize: vertical; min-height: 70px; }
+
+        input[type="file"] {
+            padding: 8px;
+            background: rgba(255,255,255,0.07);
+            border: 1px dashed rgba(255,255,255,0.3);
             border-radius: 8px;
-            margin-bottom: 15px;
-            display: none; /* Se muestra al buscar */
-            text-align: center;
+            color: #cbd5e1;
+            font-size: 13px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .form-gap { display: flex; flex-direction: column; gap: 15px; }
+
+        /* Botones */
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn:hover:not(:disabled) { opacity: 0.85; }
+
+        .btn-primary   { background: white; color: #1e3a8a; width: 100%; padding: 13px; font-size: 15px; }
+        .btn-search    { background: transparent; color: white; border: 1px solid white; white-space: nowrap; }
+        .btn-danger    { background: #ef4444; color: white; padding: 6px 12px; font-size: 12px; }
+        .btn-pdf       { background: #f59e0b; color: white; padding: 6px 12px; font-size: 12px; }
+        .btn-img       { background: #10b981; color: white; padding: 6px 12px; font-size: 12px; }
+
+        /* Persona encontrada */
+        #persona_encontrada {
+            background: rgba(34,197,94,0.15);
+            border: 1px solid #22c55e;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 12px;
+            display: none;
             font-size: 14px;
         }
 
-        .btn-submit {
-            width: 100%;
-            padding: 15px;
-            background-color: white;
-            color: #1e3a8a;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
+        /* Tabla */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
         }
 
-        .btn-submit:disabled { background-color: #94a3b8; cursor: not-allowed; }
-        
-        .btn-search { width: auto; background: transparent; color: white; border: 1px solid white; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead { background: rgba(255,255,255,0.1); }
+        th, td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            white-space: nowrap;
+        }
+        td.wrap { white-space: normal; max-width: 180px; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(255,255,255,0.04); }
+
+        .acciones { display: flex; gap: 6px; }
+
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .badge-si  { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid #10b981; }
+        .badge-no  { background: rgba(255,255,255,0.05); color: #94a3b8; border: 1px solid rgba(255,255,255,0.1); }
+
+        /* Sin datos */
+        #sin_certificados {
+            text-align: center;
+            padding: 25px;
+            color: #94a3b8;
+            font-size: 14px;
+            display: none;
+        }
+
+        /* Modal imagen */
+        #modal_imagen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+        #modal_imagen.visible { display: flex; }
+        #modal_imagen img {
+            max-width: 90vw;
+            max-height: 85vh;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        #modal_imagen .cerrar {
+            position: absolute;
+            top: 20px; right: 30px;
+            font-size: 32px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
 
-    <div class="main-container">
-        <h1>Certificados</h1>
+<div class="main-container">
+    <h1>📋 Gestión de Certificados</h1>
 
-        <section>
-            <h2>1. Identificar Persona</h2>
-            <form id="formBuscarPersona">
-                <div class="form-row">
-                    <div class="form-group">
-                        <input type="text" id="dni_busqueda" placeholder="Ingrese DNI..." required>
-                    </div>
-                    <button type="submit" id="btnBuscar" class="btn-submit btn-search">Buscar</button>
-                </div>
-            </form>
-            <div id="persona_encontrada"></div>
-        </section>
+    <!-- SECCIÓN 1: Buscar persona -->
+    <section>
+        <h2>1. Identificar Persona</h2>
+        <div class="form-row">
+            <div class="form-group" style="flex:3">
+                <input type="text" id="dni_busqueda" placeholder="Ingrese DNI...">
+            </div>
+            <button class="btn btn-search" id="btnBuscar" onclick="buscarPersona()">🔍 Buscar</button>
+        </div>
+        <div id="persona_encontrada"></div>
+    </section>
 
-        <br>
+    <!-- SECCIÓN 2: Listado de certificados -->
+    <section id="seccion_lista" style="display:none">
+        <h2>2. Certificados Registrados</h2>
+        <div class="table-wrapper">
+            <table id="tabla_certificados">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Número</th>
+                        <th>Emisión</th>
+                        <th>Vencimiento</th>
+                        <th>PDF</th>
+                        <th>Imagen</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody_certificados"></tbody>
+            </table>
+        </div>
+        <div id="sin_certificados">No hay certificados registrados para esta persona.</div>
+    </section>
 
-        <section>
-            <h2>2. Datos del Certificado</h2>
-            <form id="formSubirCertificado">
-                <input type="hidden" id="Idperson" name="Idperson">
+    <!-- SECCIÓN 3: Registrar certificado -->
+    <section id="seccion_form" style="display:none">
+        <h2>3. Registrar Nuevo Certificado</h2>
+        <form id="formSubirCertificado" class="form-gap">
+            <input type="hidden" id="Idperson" name="Idperson">
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Código</label>
-                        <input type="text" id="Codigo" name="Codigo" placeholder="CERT-001" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Nombre del Certificado</label>
-                        <input type="text" id="Nombre" name="Nombre" placeholder="Ej: Seguridad" required>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Número de Registro</label>
-                        <input type="text" name="Numero" placeholder="REG-123">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Fecha Emisión</label>
-                        <input type="date" name="FechaEmision">
-                    </div>
-                    <div class="form-group">
-                        <label>Fecha Vencimiento</label>
-                        <input type="date" name="FechaVencimiento">
-                    </div>
-                </div>
-
+            <div class="form-row">
                 <div class="form-group">
-                    <label>Observación</label>
-                    <textarea name="Observacion"></textarea>
+                    <label>Código *</label>
+                    <input type="text" id="Codigo" name="Codigo" placeholder="CERT-001" required>
                 </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>PDF (Documento)</label>
-                        <input type="file" name="Pdf" accept=".pdf">
-                    </div>
-                    <div class="form-group">
-                        <label>Imagen (Firma/Sello)</label>
-                        <input type="file" name="Imagen" accept="image/*">
-                    </div>
+                <div class="form-group">
+                    <label>Nombre del Certificado *</label>
+                    <input type="text" id="Nombre" name="Nombre" placeholder="Ej: Seguridad Industrial" required>
                 </div>
+            </div>
 
-                <button type="submit" id="btnSubir" class="btn-submit">Guardar Certificado</button>
-            </form>
-        </section>
-    </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Número de Registro</label>
+                    <input type="text" name="Numero" placeholder="REG-123">
+                </div>
+            </div>
 
-    <script>
-        // Cambia esto al puerto donde corras tu API
-        const API_BASE = "http://localhost:5005"; 
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Fecha Emisión</label>
+                    <input type="date" name="FechaEmision">
+                </div>
+                <div class="form-group">
+                    <label>Fecha Vencimiento</label>
+                    <input type="date" name="FechaVencimiento">
+                </div>
+            </div>
 
-        // --- BUSCAR PERSONA ---
-        document.getElementById('formBuscarPersona').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const dni = document.getElementById('dni_busqueda').value;
-            const btn = document.getElementById('btnBuscar');
+            <div class="form-group">
+                <label>Observación</label>
+                <textarea name="Observacion" placeholder="Comentarios adicionales..."></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>PDF (solo .pdf, máx 10MB)</label>
+                    <input type="file" id="archivoPdf" name="Pdf" accept=".pdf">
+                </div>
+                <div class="form-group">
+                    <label>Imagen (JPG/PNG, máx 5MB)</label>
+                    <input type="file" id="archivoImagen" name="Imagen" accept=".jpg,.jpeg,.png">
+                </div>
+            </div>
+
+            <button type="submit" id="btnSubir" class="btn btn-primary">💾 Guardar Certificado</button>
+        </form>
+    </section>
+</div>
+
+<!-- Modal para ver imagen -->
+<div id="modal_imagen">
+    <span class="cerrar" onclick="cerrarModal()">✕</span>
+    <img id="modal_img_src" src="" alt="Imagen del certificado">
+</div>
+
+<script>
+    const API_BASE = "http://localhost:5005";
+    let idPersonActual = null;
+
+    // ── BUSCAR PERSONA ──────────────────────────────────────────────
+    async function buscarPersona() {
+        const dni = document.getElementById('dni_busqueda').value.trim();
+        if (!dni) { alert("Ingresa un DNI"); return; }
+
+        const btn = document.getElementById('btnBuscar');
+        btn.disabled = true;
+        btn.textContent = "Buscando...";
+
+        try {
+            const resp = await fetch(`${API_BASE}/api/personal/dni/${dni}`);
             const infoDiv = document.getElementById('persona_encontrada');
 
-            btn.disabled = true;
-            try {
-                // Ajusta esta ruta según tu controlador de Personal
-                const resp = await fetch(`${API_BASE}/api/personal/dni/${dni}`);
-                if (resp.ok) {
-                    const data = await resp.json();
-                    const id = data.idperson || data.Idperson;
-                    document.getElementById('Idperson').value = id;
-                    
-                    infoDiv.style.display = "block";
-                    infoDiv.innerHTML = `✅ <strong>Persona:</strong> ${data.nombres} ${data.apellidos}`;
-                } else {
-                    alert("Persona no encontrada");
-                    infoDiv.style.display = "none";
-                }
-            } catch (err) {
-                console.error(err);
-                alert("Error conectando a la API de búsqueda");
-            } finally {
-                btn.disabled = false;
-            }
-        });
+            if (resp.ok) {
+                const data = await resp.json();
+                idPersonActual = data.idperson ?? data.Idperson;
 
-        // --- SUBIR CERTIFICADO ---
-        document.getElementById('formSubirCertificado').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            const idPerson = document.getElementById('Idperson').value;
-            if (!idPerson) {
-                alert("Debes buscar a una persona primero");
+                document.getElementById('Idperson').value = idPersonActual;
+                infoDiv.style.display = "block";
+                infoDiv.innerHTML = `✅ <strong>${data.Apellidos ?? data.apellidos}, ${data.Nombres ?? data.nombres}</strong> — ID: ${idPersonActual}`;
+
+                document.getElementById('seccion_lista').style.display = "block";
+                document.getElementById('seccion_form').style.display  = "block";
+
+                await cargarCertificados(idPersonActual);
+            } else {
+                alert("Persona no encontrada");
+                infoDiv.style.display = "none";
+                ocultarSecciones();
+            }
+        } catch (err) {
+            alert("Error conectando a la API");
+            console.error(err);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "🔍 Buscar";
+        }
+    }
+
+    // ── CARGAR LISTADO ──────────────────────────────────────────────
+    async function cargarCertificados(idperson) {
+        const tbody = document.getElementById('tbody_certificados');
+        const sinDatos = document.getElementById('sin_certificados');
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#94a3b8">Cargando...</td></tr>`;
+        sinDatos.style.display = "none";
+
+        try {
+            const resp = await fetch(`${API_BASE}/api/certificados/${idperson}`);
+            const lista = await resp.json();
+
+            tbody.innerHTML = "";
+
+            if (!lista.length) {
+                sinDatos.style.display = "block";
                 return;
             }
 
-            const btn = document.getElementById('btnSubir');
+            lista.forEach((c, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td>${i + 1}</td>
+        <td>${c.Codigo ?? c.codigo ?? ''}</td>
+        <td class="wrap">${c.Nombre ?? c.nombre ?? ''}</td>
+        <td>${c.Numero ?? c.numero ?? '-'}</td>
+        <td>${c.FechaEmision ?? c.fechaEmision ?? '-'}</td>
+        <td>${c.FechaVencimiento ?? c.fechaVencimiento ?? '-'}</td>
+        <td>${(c.TienePdf ?? c.tienePdf)
+            ? `<span class="badge badge-si">✔ Sí</span>`
+            : `<span class="badge badge-no">—</span>`}</td>
+        <td>${(c.TieneImagen ?? c.tieneImagen)
+            ? `<span class="badge badge-si">✔ Sí</span>`
+            : `<span class="badge badge-no">—</span>`}</td>
+        <td>
+            <div class="acciones">
+                ${(c.TienePdf ?? c.tienePdf)
+                    ? `<button class="btn btn-pdf" onclick="descargarPdf(${c.Idcert ?? c.idcert}, '${c.Nombre ?? c.nombre}')">⬇ PDF</button>`
+                    : ''}
+                ${(c.TieneImagen ?? c.tieneImagen)
+                    ? `<button class="btn btn-img" onclick="verImagen(${c.Idcert ?? c.idcert})">🖼 Ver</button>`
+                    : ''}
+                <button class="btn btn-danger" onclick="eliminar(${c.Idcert ?? c.idcert})">🗑 Eliminar</button>
+            </div>
+        </td>`;
+    tbody.appendChild(tr);
+});
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="9" style="color:#f87171;text-align:center">Error cargando certificados</td></tr>`;
+            console.error(err);
+        }
+    }
+
+    // ── GUARDAR CERTIFICADO ─────────────────────────────────────────
+    document.getElementById('formSubirCertificado').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        if (!idPersonActual) { alert("Busca una persona primero"); return; }
+
+        // Validar archivos
+        const pdfInput = document.getElementById('archivoPdf');
+        const imgInput = document.getElementById('archivoImagen');
+
+        if (pdfInput.files[0]) {
+            const ext = pdfInput.files[0].name.split('.').pop().toLowerCase();
+            if (ext !== 'pdf') { alert("Solo se permiten archivos PDF"); return; }
+            if (pdfInput.files[0].size > 10 * 1024 * 1024) { alert("El PDF supera los 10MB"); return; }
+        }
+        if (imgInput.files[0]) {
+            const ext = imgInput.files[0].name.split('.').pop().toLowerCase();
+            if (!['jpg','jpeg','png'].includes(ext)) { alert("Solo se permiten imágenes JPG o PNG"); return; }
+            if (imgInput.files[0].size > 5 * 1024 * 1024) { alert("La imagen supera los 5MB"); return; }
+        }
+
+        const btn = document.getElementById('btnSubir');
+        btn.disabled = true;
+        btn.textContent = "Guardando...";
+
+        try {
             const formData = new FormData(e.target);
+            const resp = await fetch(`${API_BASE}/api/certificados/upload`, {
+                method: 'POST',
+                body: formData
+            });
+            const result = await resp.json();
 
-            btn.disabled = true;
-            btn.innerText = "Procesando...";
-
-            try {
-                const resp = await fetch(`${API_BASE}/api/certificados/upload`, {
-                    method: 'POST',
-                    body: formData // No enviar Headers de Content-Type, el navegador lo hace solo con FormData
-                });
-
-                const result = await resp.json();
-
-                if (resp.ok) {
-                    alert("¡Éxito! Certificado guardado.");
-                    e.target.reset();
-                    document.getElementById('persona_encontrada').style.display = "none";
-                } else {
-                    alert("Error: " + (result.details || "No se pudo guardar"));
-                }
-            } catch (err) {
-                alert("Error de red al intentar subir el archivo");
-            } finally {
-                btn.disabled = false;
-                btn.innerText = "Guardar Certificado";
+            if (resp.ok) {
+                alert("✅ Certificado guardado correctamente");
+                e.target.reset();
+                await cargarCertificados(idPersonActual);
+            } else {
+                alert("Error: " + (result.message || "No se pudo guardar"));
             }
-        });
-    </script>
+        } catch (err) {
+            alert("Error de red al guardar");
+            console.error(err);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "💾 Guardar Certificado";
+        }
+    });
+
+    // ── DESCARGAR PDF ───────────────────────────────────────────────
+    function descargarPdf(idcert, nombre) {
+        const link = document.createElement('a');
+        link.href = `${API_BASE}/api/certificados/pdf/${idcert}`;
+        link.download = `${nombre}.pdf`;
+        link.click();
+    }
+
+    // ── VER IMAGEN ──────────────────────────────────────────────────
+    function verImagen(idcert) {
+        document.getElementById('modal_img_src').src = `${API_BASE}/api/certificados/imagen/${idcert}`;
+        document.getElementById('modal_imagen').classList.add('visible');
+    }
+
+    function cerrarModal() {
+        document.getElementById('modal_imagen').classList.remove('visible');
+        document.getElementById('modal_img_src').src = "";
+    }
+
+    // Cerrar modal al hacer clic fuera de la imagen
+    document.getElementById('modal_imagen').addEventListener('click', (e) => {
+        if (e.target === document.getElementById('modal_imagen')) cerrarModal();
+    });
+
+    // ── ELIMINAR ────────────────────────────────────────────────────
+    async function eliminar(idcert) {
+        if (!confirm("¿Seguro que deseas eliminar este certificado?")) return;
+
+        try {
+            const resp = await fetch(`${API_BASE}/api/certificados/${idcert}`, { method: 'DELETE' });
+            const result = await resp.json();
+
+            if (resp.ok) {
+                await cargarCertificados(idPersonActual);
+            } else {
+                alert("Error al eliminar: " + result.message);
+            }
+        } catch (err) {
+            alert("Error de red al eliminar");
+            console.error(err);
+        }
+    }
+
+    // ── HELPERS ─────────────────────────────────────────────────────
+    function ocultarSecciones() {
+        document.getElementById('seccion_lista').style.display = "none";
+        document.getElementById('seccion_form').style.display  = "none";
+        idPersonActual = null;
+    }
+
+    // Buscar con Enter
+    document.getElementById('dni_busqueda').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') buscarPersona();
+    });
+</script>
 </body>
 </html>

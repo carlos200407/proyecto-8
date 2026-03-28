@@ -51,7 +51,7 @@ C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\rjsmcshtml.dswa.cache.json
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\scopedcss\bundle\RegistroServiciosApi.styles.css
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\compressed\mzlgvfchzs-{0}-7gwtzo86y0-7gwtzo86y0.gz
-C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\compressed\vrofogx1uy-{0}-06tu45jcqh-06tu45jcqh.gz
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\compressed\vrofogx1uy-{0}-k9pvy1s3w4-k9pvy1s3w4.gz
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\compressed\1focopahij-{0}-d1bu752kk5-d1bu752kk5.gz
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\compressed\67gskrotgy-{0}-kqt9o1yvd3-kqt9o1yvd3.gz
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Debug\net10.0\compressed\vmyhbtgh6w-{0}-kw63zvobe4-kw63zvobe4.gz
