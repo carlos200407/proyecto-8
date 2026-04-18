@@ -95,11 +95,71 @@ namespace RegistroServiciosApi.Controllers
                 return StatusCode(500, new { message = "Error al actualizar", details = ex.Message });
             }
         }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateLectura(int id, [FromBody] LecturaEditDto data)
+        {
+            try
+            {
+                using (SqlConnection cn = new SqlConnection(_connectionString))
+                {
+                    await cn.OpenAsync();
+                    // idlect del frontend = Tras_relo.id directamente
+                    using (SqlCommand cmd = new SqlCommand(
+                        "UPDATE Tras_relo SET DNI=@Dni, Apellidos=@Apellidos, Nombres=@Nombres, Nombreempr=@Empresa WHERE id=@Id", cn))
+                    {
+                        cmd.Parameters.AddWithValue("@Id",        id);
+                        cmd.Parameters.AddWithValue("@Dni",       data.Dni);
+                        cmd.Parameters.AddWithValue("@Apellidos", data.Apellidos);
+                        cmd.Parameters.AddWithValue("@Nombres",   data.Nombres);
+                        cmd.Parameters.AddWithValue("@Empresa",   data.Empresa);
+                        var rows = await cmd.ExecuteNonQueryAsync();
+                        if (rows == 0) return StatusCode(404, new { message = "Registro no encontrado", details = "No existe Tras_relo con id=" + id });
+                    }
+                }
+                return Ok(new { resultado = 1 });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error al editar", details = ex.Message });
+            }
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteLectura(int id)
+        {
+            try
+            {
+                using (SqlConnection cn = new SqlConnection(_connectionString))
+                {
+                    await cn.OpenAsync();
+                    using (SqlCommand cmd = new SqlCommand(
+                        "DELETE FROM Tras_relo WHERE id=@Id", cn))
+                    {
+                        cmd.Parameters.AddWithValue("@Id", id);
+                        await cmd.ExecuteNonQueryAsync();
+                    }
+                }
+                return Ok(new { resultado = 1 });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error al eliminar", details = ex.Message });
+            }
+        }
     }
 
     public class AdicionDto
     {
         public int Idlect { get; set; }
         public int Adicion { get; set; }
+    }
+
+    public class LecturaEditDto
+    {
+        public string Dni       { get; set; } = string.Empty;
+        public string Apellidos { get; set; } = string.Empty;
+        public string Nombres   { get; set; } = string.Empty;
+        public string Empresa   { get; set; } = string.Empty;
     }
 }

@@ -40,30 +40,42 @@ public class RegistroServicioRepository : IRegistroServicioRepository
     {
         using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        using var command = new SqlCommand("usp_INS_UsuarioServ", connection);
-        command.CommandType = CommandType.StoredProcedure;
-        command.Parameters.AddWithValue("@Nombres",  request.Nombres);
-        command.Parameters.AddWithValue("@Usuario",  request.User);
-        command.Parameters.AddWithValue("@Password", request.Password);
-        command.Parameters.AddWithValue("@Codigo",   request.Codigo ?? (object)DBNull.Value);
-        try { return await command.ExecuteNonQueryAsync(cancellationToken) > 0 ? 1 : 0; }
-        catch { return -1; }
+
+        // Verificar si el usuario ya existe
+        using var cmdCheck = new SqlCommand("SELECT COUNT(1) FROM Usuarioserv WHERE [User] = @Usuario", connection);
+        cmdCheck.Parameters.AddWithValue("@Usuario", request.User);
+        var existe = (int)await cmdCheck.ExecuteScalarAsync(cancellationToken);
+        if (existe > 0) return -1;
+
+        // Insertar nuevo usuario
+        using var cmdIns = new SqlCommand(
+            "INSERT INTO Usuarioserv (Codigo, [User], Password, Nombres, Estado, correo_electronico) " +
+            "VALUES (@Codigo, @Usuario, @Password, @Nombres, @Estado, @Correo)", connection);
+        cmdIns.Parameters.AddWithValue("@Codigo",   request.Codigo ?? "USR-NEW");
+        cmdIns.Parameters.AddWithValue("@Usuario",  request.User);
+        cmdIns.Parameters.AddWithValue("@Password", request.Password);
+        cmdIns.Parameters.AddWithValue("@Nombres",  request.Nombres);
+        cmdIns.Parameters.AddWithValue("@Estado",   1);
+        cmdIns.Parameters.AddWithValue("@Correo",   (object?)request.CorreoElectronico ?? DBNull.Value);
+
+        var rows = await cmdIns.ExecuteNonQueryAsync(cancellationToken);
+        return rows > 0 ? 1 : 0;
     }
 
     public async Task<UsuarioLoginResult?> LoginAsync(string user, string password, CancellationToken cancellationToken = default)
     {
         using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        using var command = new SqlCommand("SELECT iduser, usuario, nombres FROM Usuarioserv WHERE usuario = @user AND password = @pass AND estado = 1", connection);
+        using var command = new SqlCommand("SELECT Iduser, [User], Nombres FROM Usuarioserv WHERE [User] = @user AND Password = @pass AND Estado = 1", connection);
         command.Parameters.AddWithValue("@user", user);
         command.Parameters.AddWithValue("@pass", password);
         using var reader = await command.ExecuteReaderAsync(cancellationToken);
         if (await reader.ReadAsync(cancellationToken))
         {
             return new UsuarioLoginResult {
-                Iduser   = Convert.ToInt32(reader["iduser"]),
-                User     = reader["usuario"].ToString() ?? "",
-                Nombres  = reader["nombres"].ToString() ?? ""
+                Iduser   = Convert.ToInt32(reader["Iduser"]),
+                User     = reader["User"].ToString() ?? "",
+                Nombres  = reader["Nombres"].ToString() ?? ""
             };
         }
         return null;

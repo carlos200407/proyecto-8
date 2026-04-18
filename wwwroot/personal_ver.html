@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <script>
+        if (!localStorage.getItem('userToken')) window.location.href = "index.html";
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>asistencia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white; min-height: 100vh; display: flex; flex-direction: column;
+        }
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 32px; background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(6px); border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .nav-title { font-size: 1.05rem; font-weight: 800; }
+        .nav-actions { display: flex; gap: 10px; }
+        .btn-nav {
+            padding: 8px 20px; border-radius: 8px; border: none;
+            font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.88rem;
+            cursor: pointer; transition: background 0.2s; text-decoration: none; display: inline-block;
+        }
+        .btn-back   { background: rgba(255,255,255,0.15); color: white; }
+        .btn-back:hover { background: rgba(255,255,255,0.25); }
+        .btn-logout { background: #ffeded; color: #d93025; }
+        .btn-logout:hover { background: #ffd5d5; }
+
+        main { flex: 1; padding: 30px 24px; max-width: 1100px; margin: 0 auto; width: 100%; }
+
+        .page-header {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;
+        }
+        .page-header h1 { font-size: 1.6rem; font-weight: 800; }
+
+        /* TABLA */
+        .tabla-wrap {
+            background: rgba(255,255,255,0.1); border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.15); overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: rgba(0,0,0,0.2); }
+        th { padding: 12px 14px; font-size: 0.82rem; text-transform: uppercase;
+             letter-spacing: 0.5px; opacity: 0.85; text-align: left; }
+        td { padding: 11px 14px; font-size: 0.9rem; border-top: 1px solid rgba(255,255,255,0.08); }
+        tbody tr:hover { background: rgba(255,255,255,0.06); }
+
+        .msg-vacio { text-align: center; padding: 30px; opacity: 0.6; font-size: 0.95rem; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .tabla-wrap { animation: fadeUp 0.4s ease both; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <span class="nav-title">👨‍💼 Ver Personal</span>
+    <div class="nav-actions">
+        <a class="btn-nav btn-back" href="index.html">⬅ Menú</a>
+        <button class="btn-nav btn-logout" onclick="salir()">🚪 Salir</button>
+    </div>
+</nav>
+
+<main>
+    <div class="page-header">
+        <h1>👨‍💼 Personal</h1>
+    </div>
+
+    <div class="tabla-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>DNI</th>
+                    <th>Apellidos</th>
+                    <th>Nombres</th>
+                    <th>Teléfono</th>
+                    <th>Correo</th>
+                    <th>Empresa</th>
+                </tr>
+            </thead>
+            <tbody id="tbody">
+                <tr><td colspan="7" class="msg-vacio">Cargando...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<script>
+const API      = '/api/personal';
+const API_EMP  = '/api/empresas';
+const API_KEY  = '1234567890';
+const TOKEN    = localStorage.getItem('userToken');
+
+let empresas         = [];
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+    await cargarEmpresas();
+    await cargarPersonal();
+});
+
+// ── CARGAR EMPRESAS (para el select) ─────────────────────────────────────────
+async function cargarEmpresas() {
+    try {
+        const res = await fetch(API_EMP, { headers: headers() });
+        if (!res.ok) return;
+        empresas = await res.json();
+    } catch (_) {}
+}
+
+// ── CARGAR PERSONAL ───────────────────────────────────────────────────────────
+async function cargarPersonal() {
+    try {
+        const res = await fetch(API, { headers: headers() });
+        if (!res.ok) throw new Error('Error ' + res.status);
+        const data = await res.json();
+        renderTabla(data);
+    } catch (err) {
+        document.getElementById('tbody').innerHTML =
+            `<tr><td colspan="7" class="msg-vacio">Error al cargar: ${err.message}</td></tr>`;
+    }
+}
+
+function renderTabla(data) {
+    const tbody = document.getElementById('tbody');
+    if (!data.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="msg-vacio">No hay personal registrado.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = '';
+    data.forEach((p, i) => {
+        const empresaNombre = empresas.find(e => e.idempr === p.idempr)?.nombremp || '—';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td style="opacity:0.6; font-size:12px">${i+1}</td>
+            <td>${p.dni}</td>
+            <td>${p.apellidos}</td>
+            <td>${p.nombres}</td>
+            <td>${p.telefono || '<span style="opacity:0.4">—</span>'}</td>
+            <td>${p.correo   || '<span style="opacity:0.4">—</span>'}</td>
+            <td>${empresaNombre}</td>`;
+        tbody.appendChild(tr);
+    });
+}
+
+function headers() {
+    return {
+        'Content-Type': 'application/json',
+        'X-API-KEY': API_KEY,
+        'Authorization': 'Bearer ' + TOKEN
+    };
+}
+
+function salir() {
+    localStorage.removeItem('userToken');
+    localStorage.removeItem('userName');
+    window.location.href = 'index.html';
+}
+</script>
+
+</body>
+</html>

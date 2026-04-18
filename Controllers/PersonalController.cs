@@ -3,6 +3,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Data.SqlClient;
 using System.Data;
 using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace RegistroServiciosApi.Controllers
 {
@@ -10,55 +12,157 @@ namespace RegistroServiciosApi.Controllers
     [Route("api/[controller]")]
     public class PersonalController : ControllerBase
     {
-        // Añadimos el "?" para permitir que sea nulo inicialmente y evitar el warning
         private readonly string? _connectionString;
 
         public PersonalController(IConfiguration config)
         {
-            // Usamos ?? "" para asegurar que siempre tenga un valor aunque falle la lectura
             _connectionString = config.GetConnectionString("DefaultConnection") ?? "";
         }
 
+        // GET api/personal — listar todo
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            var lista = new List<object>();
+            try
+            {
+                using var cn = new SqlConnection(_connectionString);
+                await cn.OpenAsync();
+                using var cmd = new SqlCommand(
+                    @"SELECT p.Idperson, p.Dni, p.Apellidos, p.Nombres, p.Telefono, p.Correo,
+                             e.Nombremp AS Empresa, p.Idempr
+                      FROM Personal p
+                      LEFT JOIN Empresas e ON e.Idempr = p.Idempr
+                      ORDER BY p.Idperson", cn);
+                using var dr = await cmd.ExecuteReaderAsync();
+                while (await dr.ReadAsync())
+                {
+                    lista.Add(new {
+                        idperson  = dr["Idperson"],
+                        dni       = dr["Dni"]?.ToString() ?? "",
+                        apellidos = dr["Apellidos"]?.ToString() ?? "",
+                        nombres   = dr["Nombres"]?.ToString() ?? "",
+                        telefono  = dr["Telefono"]?.ToString() ?? "",
+                        correo    = dr["Correo"]?.ToString() ?? "",
+                        empresa   = dr["Empresa"]?.ToString() ?? "",
+                        idempr    = dr["Idempr"]
+                    });
+                }
+                return Ok(lista);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error al listar", details = ex.Message });
+            }
+        }
+
+        // GET api/personal/dni/{dni}
         [HttpGet("dni/{dni}")]
-        public IActionResult GetByDni(string dni)
+        public async Task<IActionResult> GetByDni(string dni)
         {
             try
             {
-                using (SqlConnection connection = new SqlConnection(_connectionString))
-                {
-                    connection.Open();
-                    
-                    // La consulta SQL
-                    string query = "SELECT idperson, apellidos, nombres FROM Personal WHERE dni = @dni";
-                    
-                    using (SqlCommand command = new SqlCommand(query, connection))
-                    {
-                        command.Parameters.AddWithValue("@dni", dni);
-
-                        using (SqlDataReader reader = command.ExecuteReader())
-                        {
-                            if (reader.Read())
-                            {
-                                return Ok(new
-                                {
-                                    // Aseguramos que los nombres coincidan con los de tu tabla
-                                    Idperson = reader["idperson"],
-                                    Apellidos = reader["apellidos"]?.ToString() ?? "",
-                                    Nombres = reader["nombres"]?.ToString() ?? ""
-                                });
-                            }
-                            else
-                            {
-                                return NotFound(new { message = "Persona no encontrada" });
-                            }
-                        }
-                    }
-                }
+                using var cn = new SqlConnection(_connectionString);
+                await cn.OpenAsync();
+                using var cmd = new SqlCommand(
+                    "SELECT Idperson, Apellidos, Nombres FROM Personal WHERE Dni = @dni", cn);
+                cmd.Parameters.AddWithValue("@dni", dni);
+                using var dr = await cmd.ExecuteReaderAsync();
+                if (await dr.ReadAsync())
+                    return Ok(new {
+                        Idperson  = dr["Idperson"],
+                        Apellidos = dr["Apellidos"]?.ToString() ?? "",
+                        Nombres   = dr["Nombres"]?.ToString() ?? ""
+                    });
+                return NotFound(new { message = "Persona no encontrada" });
             }
             catch (Exception ex)
             {
                 return StatusCode(500, new { message = "Error en el servidor", details = ex.Message });
             }
         }
+
+        // POST api/personal — crear
+        [HttpPost]
+        public async Task<IActionResult> Create([FromBody] PersonalDto data)
+        {
+            try
+            {
+                using var cn = new SqlConnection(_connectionString);
+                await cn.OpenAsync();
+                using var cmd = new SqlCommand(
+                    @"INSERT INTO Personal (Idempr, Dni, Apellidos, Nombres, Telefono, Correo)
+                      VALUES (@Idempr, @Dni, @Apellidos, @Nombres, @Telefono, @Correo)", cn);
+                cmd.Parameters.AddWithValue("@Idempr",    data.Idempr > 0 ? (object)data.Idempr : DBNull.Value);
+                cmd.Parameters.AddWithValue("@Dni",       data.Dni);
+                cmd.Parameters.AddWithValue("@Apellidos", data.Apellidos);
+                cmd.Parameters.AddWithValue("@Nombres",   data.Nombres);
+                cmd.Parameters.AddWithValue("@Telefono",  string.IsNullOrEmpty(data.Telefono) ? (object)DBNull.Value : data.Telefono);
+                cmd.Parameters.AddWithValue("@Correo",    string.IsNullOrEmpty(data.Correo)   ? (object)DBNull.Value : data.Correo);
+                await cmd.ExecuteNonQueryAsync();
+                return Ok(new { resultado = 1 });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error al crear", details = ex.Message });
+            }
+        }
+
+        // PUT api/personal/{id} — editar
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, [FromBody] PersonalDto data)
+        {
+            try
+            {
+                using var cn = new SqlConnection(_connectionString);
+                await cn.OpenAsync();
+                using var cmd = new SqlCommand(
+                    @"UPDATE Personal SET Dni=@Dni, Apellidos=@Apellidos, Nombres=@Nombres,
+                      Telefono=@Telefono, Correo=@Correo, Idempr=@Idempr
+                      WHERE Idperson=@Id", cn);
+                cmd.Parameters.AddWithValue("@Id",        id);
+                cmd.Parameters.AddWithValue("@Idempr",    data.Idempr > 0 ? (object)data.Idempr : DBNull.Value);
+                cmd.Parameters.AddWithValue("@Dni",       data.Dni);
+                cmd.Parameters.AddWithValue("@Apellidos", data.Apellidos);
+                cmd.Parameters.AddWithValue("@Nombres",   data.Nombres);
+                cmd.Parameters.AddWithValue("@Telefono",  string.IsNullOrEmpty(data.Telefono) ? (object)DBNull.Value : data.Telefono);
+                cmd.Parameters.AddWithValue("@Correo",    string.IsNullOrEmpty(data.Correo)   ? (object)DBNull.Value : data.Correo);
+                await cmd.ExecuteNonQueryAsync();
+                return Ok(new { resultado = 1 });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error al editar", details = ex.Message });
+            }
+        }
+
+        // DELETE api/personal/{id}
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            try
+            {
+                using var cn = new SqlConnection(_connectionString);
+                await cn.OpenAsync();
+                using var cmd = new SqlCommand("DELETE FROM Personal WHERE Idperson=@Id", cn);
+                cmd.Parameters.AddWithValue("@Id", id);
+                await cmd.ExecuteNonQueryAsync();
+                return Ok(new { resultado = 1 });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error al eliminar", details = ex.Message });
+            }
+        }
+    }
+
+    public class PersonalDto
+    {
+        public string Dni       { get; set; } = string.Empty;
+        public string Apellidos { get; set; } = string.Empty;
+        public string Nombres   { get; set; } = string.Empty;
+        public string? Telefono { get; set; }
+        public string? Correo   { get; set; }
+        public int    Idempr    { get; set; }
     }
 }

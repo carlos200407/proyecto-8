@@ -126,18 +126,91 @@
             100% { background: transparent; }
         }
 
-        input[type="checkbox"] {
-            transform: scale(1.3);
-            cursor: pointer;
-            accent-color: #2f4f8f;
-        }
-
         .msg-vacio {
             color: white;
             padding: 20px;
             font-size: 14px;
             opacity: 0.8;
         }
+
+        .acciones {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            align-items: center;
+        }
+        .btn-icono {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 17px;
+            padding: 4px 7px;
+            border-radius: 6px;
+            transition: background 0.15s, transform 0.15s;
+        }
+        .btn-icono:hover { transform: scale(1.2); }
+        .btn-icono.eliminar:hover { background: #fde8e8; }
+        .btn-icono.editar:hover   { background: #e8f0ff; }
+
+        /* MODALES */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(10,20,50,0.7);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: linear-gradient(160deg, #1e3c72, #2a5298);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 18px;
+            padding: 34px 32px 28px;
+            width: 400px;
+            color: white;
+            font-family: Arial, sans-serif;
+            position: relative;
+            box-shadow: 0 16px 48px rgba(0,0,0,0.45);
+        }
+        .modal-box h3 { margin-bottom: 18px; font-size: 1.15rem; text-align: center; }
+        .modal-box .btn-cerrar {
+            position: absolute; top: 10px; right: 14px;
+            background: none; border: none; color: white; font-size: 20px; cursor: pointer;
+        }
+        .modal-form-group { margin-bottom: 13px; }
+        .modal-form-group label {
+            display: block; font-size: 0.78rem; font-weight: 700;
+            text-transform: uppercase; opacity: 0.75; margin-bottom: 5px;
+        }
+        .modal-form-group input {
+            width: 100%; padding: 9px 11px; border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.25);
+            background: rgba(255,255,255,0.12); color: white;
+            font-size: 0.92rem; outline: none;
+        }
+        .modal-form-group input:focus {
+            border-color: rgba(255,255,255,0.6);
+            background: rgba(255,255,255,0.2);
+        }
+        .modal-btns { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-modal-confirmar {
+            flex: 1; padding: 11px; border: none; border-radius: 9px;
+            font-weight: 700; cursor: pointer; font-size: 0.92rem;
+        }
+        .btn-modal-confirmar.danger  { background: #d93025; color: white; }
+        .btn-modal-confirmar.primary { background: white; color: #1e3c72; }
+        .btn-modal-confirmar:hover   { opacity: 0.88; }
+        .btn-modal-cancelar {
+            flex: 1; padding: 11px; border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 9px; background: rgba(255,255,255,0.1);
+            color: white; font-weight: 700; cursor: pointer; font-size: 0.92rem;
+        }
+        .btn-modal-cancelar:hover { background: rgba(255,255,255,0.2); }
     </style>
 </head>
 <body>
@@ -168,7 +241,7 @@
                 <th>Apellidos</th>
                 <th>Nombres</th>
                 <th>Empresa</th>
-                <th>Adicional</th>
+                <th>Acciones</th>
             </tr>
         </thead>
         <tbody id="tbody">
@@ -260,37 +333,96 @@ function renderTabla(data, esAutoRefresh) {
             <td>${item.nombres}</td>
             <td>${item.empresa}</td>
             <td>
-                <input type="checkbox"
-                    ${item.adicion == 1 ? 'checked' : ''}
-                    onchange="actualizar(${item.idlect}, this)">
+                <div class="acciones">
+                    <button class="btn-icono editar" title="Editar"
+                        onclick='abrirModalEditar(${item.idlect}, "${item.dni}", "${item.apellidos}", "${item.nombres}", "${item.empresa}")'>✏️</button>
+                    <button class="btn-icono eliminar" title="Eliminar"
+                        onclick="abrirModalEliminar(${item.idlect}, '${item.apellidos} ${item.nombres}')">🗑️</button>
+                </div>
             </td>`;
         tbody.appendChild(tr);
     });
 }
 
-// ── UPDATE ADICIONAL ──────────────────────────────────────────────────────────
-async function actualizar(idlect, checkbox) {
-    const adicion = checkbox.checked ? 1 : 0;
-    checkbox.disabled = true;
+// ── MODAL ELIMINAR ────────────────────────────────────────────────────────────
+let idEliminarActual = null;
 
+function abrirModalEliminar(idlect, nombre) {
+    idEliminarActual = idlect;
+    document.getElementById('msgEliminar').textContent =
+        `¿Estás seguro de que deseas eliminar el registro de "${nombre}"? Esta acción no se puede deshacer.`;
+    document.getElementById('modalEliminar').classList.add('active');
+}
+
+function cerrarModalEliminar() {
+    idEliminarActual = null;
+    document.getElementById('modalEliminar').classList.remove('active');
+}
+
+async function confirmarEliminar() {
+    if (!idEliminarActual) return;
     try {
-        const res = await fetch(`${API}/adicional`, {
+        const res = await fetch(`${API}/${idEliminarActual}`, {
+            method: 'DELETE',
+            headers: { 'X-API-KEY': API_KEY, 'Authorization': 'Bearer ' + TOKEN }
+        });
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.details || err.message || 'No se pudo eliminar');
+        }
+        cerrarModalEliminar();
+        cargarDatos();
+    } catch (err) {
+        alert('Error al eliminar: ' + err.message);
+    }
+}
+
+// ── MODAL EDITAR ──────────────────────────────────────────────────────────────
+let idEditarActual = null;
+
+function abrirModalEditar(idlect, dni, apellidos, nombres, empresa) {
+    idEditarActual = idlect;
+    document.getElementById('edit_dni').value      = dni;
+    document.getElementById('edit_apellidos').value = apellidos;
+    document.getElementById('edit_nombres').value  = nombres;
+    document.getElementById('edit_empresa').value  = empresa;
+    document.getElementById('modalEditar').classList.add('active');
+}
+
+function cerrarModalEditar() {
+    idEditarActual = null;
+    document.getElementById('modalEditar').classList.remove('active');
+}
+
+async function confirmarEditar() {
+    if (!idEditarActual) return;
+    const body = {
+        dni:       document.getElementById('edit_dni').value.trim(),
+        apellidos: document.getElementById('edit_apellidos').value.trim(),
+        nombres:   document.getElementById('edit_nombres').value.trim(),
+        empresa:   document.getElementById('edit_empresa').value.trim()
+    };
+    if (!body.dni || !body.apellidos || !body.nombres || !body.empresa) {
+        alert('Todos los campos son obligatorios'); return;
+    }
+    try {
+        const res = await fetch(`${API}/${idEditarActual}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
                 'X-API-KEY': API_KEY,
                 'Authorization': 'Bearer ' + TOKEN
             },
-            body: JSON.stringify({ idlect, adicion })
+            body: JSON.stringify(body)
         });
-
-        if (!res.ok) throw new Error('No se pudo actualizar');
-
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.details || err.message || 'No se pudo editar');
+        }
+        cerrarModalEditar();
+        cargarDatos();
     } catch (err) {
-        checkbox.checked = !checkbox.checked; // revertir
-        alert('Error al actualizar: ' + err.message);
-    } finally {
-        checkbox.disabled = false;
+        alert('Error al editar: ' + err.message);
     }
 }
 
@@ -337,6 +469,47 @@ function salir() {
        onmouseout="this.style.background='rgba(255,255,255,0.15)'">
         ← Regresar al inicio
     </a>
+</div>
+
+<!-- MODAL ELIMINAR -->
+<div class="modal-overlay" id="modalEliminar">
+    <div class="modal-box">
+        <button class="btn-cerrar" onclick="cerrarModalEliminar()">×</button>
+        <h3>🗑️ Eliminar Registro</h3>
+        <p id="msgEliminar" style="font-size:0.9rem; text-align:center; opacity:0.88; line-height:1.5;"></p>
+        <div class="modal-btns">
+            <button class="btn-modal-cancelar" onclick="cerrarModalEliminar()">Cancelar</button>
+            <button class="btn-modal-confirmar danger" onclick="confirmarEliminar()">Sí, eliminar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDITAR -->
+<div class="modal-overlay" id="modalEditar">
+    <div class="modal-box">
+        <button class="btn-cerrar" onclick="cerrarModalEditar()">×</button>
+        <h3>✏️ Editar Registro</h3>
+        <div class="modal-form-group">
+            <label>DNI</label>
+            <input type="text" id="edit_dni" maxlength="8" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+        </div>
+        <div class="modal-form-group">
+            <label>Apellidos</label>
+            <input type="text" id="edit_apellidos">
+        </div>
+        <div class="modal-form-group">
+            <label>Nombres</label>
+            <input type="text" id="edit_nombres">
+        </div>
+        <div class="modal-form-group">
+            <label>Empresa</label>
+            <input type="text" id="edit_empresa">
+        </div>
+        <div class="modal-btns">
+            <button class="btn-modal-cancelar" onclick="cerrarModalEditar()">Cancelar</button>
+            <button class="btn-modal-confirmar primary" onclick="confirmarEditar()">💾 Guardar cambios</button>
+        </div>
+    </div>
 </div>
 
 </body>
