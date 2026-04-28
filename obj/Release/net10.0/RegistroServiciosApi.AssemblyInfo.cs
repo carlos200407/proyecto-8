@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RegistroServiciosApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1739ad8b49bdae1ae9cae0d3dda98f5175f8bba4")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cfbdca968cf30161c5ef518a0bf2c1c42a48b251")]
 [assembly: System.Reflection.AssemblyProductAttribute("RegistroServiciosApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RegistroServiciosApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

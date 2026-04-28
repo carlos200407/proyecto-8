@@ -69,8 +69,8 @@ C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Release\net10
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Release\net10.0\RegistroServiciosApi.pdb
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Release\net10.0\RegistroServiciosApi.genruntimeconfig.cache
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Release\net10.0\ref\RegistroServiciosApi.dll
-C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Release\net10.0\compressed\my8ah8ooza-{0}-9t95id7fqr-9t95id7fqr.gz
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Release\net10.0\compressed\2nohn4w0tn-{0}-r1f0taus4w-r1f0taus4w.gz
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Release\net10.0\compressed\vrofogx1uy-{0}-6k4iccm9o0-6k4iccm9o0.gz
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Release\net10.0\compressed\1focopahij-{0}-r20yia1shx-r20yia1shx.gz
 C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Release\net10.0\compressed\r790rlhjtz-{0}-8k87lu4ek0-8k87lu4ek0.gz
+C:\Users\CARLOS DANIEL\Desktop\proyecto 8\RegistroServiciosApi\obj\Release\net10.0\compressed\my8ah8ooza-{0}-jo09zvo1eh-jo09zvo1eh.gz
