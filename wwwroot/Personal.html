@@ -46,6 +46,43 @@
         }
         .btn-nuevo:hover { background: #dde8ff; }
 
+        /* BUSCADOR */
+        .buscador-wrap {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .buscador-input {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.25);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.93rem;
+            outline: none;
+            transition: border 0.2s, background 0.2s;
+        }
+        .buscador-input::placeholder { opacity: 0.5; }
+        .buscador-input:focus {
+            border-color: rgba(255,255,255,0.55);
+            background: rgba(255,255,255,0.18);
+        }
+        .btn-limpiar {
+            padding: 10px 16px; border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1); color: white;
+            font-family: 'Nunito', sans-serif; font-weight: 700;
+            font-size: 0.88rem; cursor: pointer; white-space: nowrap;
+            transition: background 0.2s;
+        }
+        .btn-limpiar:hover { background: rgba(255,255,255,0.2); }
+        .badge-resultados {
+            font-size: 0.8rem; opacity: 0.65; white-space: nowrap;
+        }
+
         /* TABLA */
         .tabla-wrap {
             background: rgba(255,255,255,0.1); border-radius: 16px;
@@ -147,6 +184,18 @@
         <button class="btn-nuevo" onclick="abrirModalCrear()">➕ Nuevo personal</button>
     </div>
 
+    <div class="buscador-wrap">
+        <input
+            class="buscador-input"
+            type="text"
+            id="inputBuscar"
+            placeholder="🔍  Buscar por DNI, apellidos o nombres..."
+            oninput="filtrar()"
+        >
+        <button class="btn-limpiar" onclick="limpiarBusqueda()">✕ Limpiar</button>
+        <span class="badge-resultados" id="badgeResultados"></span>
+    </div>
+
     <div class="tabla-wrap">
         <table>
             <thead>
@@ -156,13 +205,14 @@
                     <th>Apellidos</th>
                     <th>Nombres</th>
                     <th>Teléfono</th>
+                    <th>Telegram Chat ID</th>
                     <th>Correo</th>
                     <th>Empresa</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
             <tbody id="tbody">
-                <tr><td colspan="8" class="msg-vacio">Cargando...</td></tr>
+                <tr><td colspan="9" class="msg-vacio">Cargando...</td></tr>
             </tbody>
         </table>
     </div>
@@ -202,6 +252,12 @@
                 <input type="text" id="f_telefono" maxlength="15">
             </div>
             <div class="form-group">
+                <label>Telegram Chat ID</label>
+                <input type="text" id="f_telegramChatId" maxlength="30" placeholder="Ej: 8766835789">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
                 <label>Correo</label>
                 <input type="email" id="f_correo">
             </div>
@@ -237,18 +293,18 @@ let modoEditar       = false;
 let idEditarActual   = null;
 let idEliminarActual = null;
 let empresas         = [];
+let personalData     = [];
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
     await cargarEmpresas();
     await cargarPersonal();
-    // Si viene desde index con ?action=crear, abrir modal automáticamente
     if (new URLSearchParams(window.location.search).get('action') === 'crear') {
         abrirModalCrear();
     }
 });
 
-// ── CARGAR EMPRESAS (para el select) ─────────────────────────────────────────
+// ── CARGAR EMPRESAS ───────────────────────────────────────────────────────────
 async function cargarEmpresas() {
     try {
         const res = await fetch(API_EMP, { headers: headers() });
@@ -270,17 +326,19 @@ async function cargarPersonal() {
         const res = await fetch(API, { headers: headers() });
         if (!res.ok) throw new Error('Error ' + res.status);
         const data = await res.json();
-        renderTabla(data);
+        personalData = data;
+        renderTabla(personalData);
+        actualizarBadge(personalData.length, personalData.length);
     } catch (err) {
         document.getElementById('tbody').innerHTML =
-            `<tr><td colspan="8" class="msg-vacio">Error al cargar: ${err.message}</td></tr>`;
+            `<tr><td colspan="9" class="msg-vacio">Error al cargar: ${err.message}</td></tr>`;
     }
 }
 
 function renderTabla(data) {
     const tbody = document.getElementById('tbody');
     if (!data.length) {
-        tbody.innerHTML = '<tr><td colspan="8" class="msg-vacio">No hay personal registrado.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" class="msg-vacio">No se encontraron resultados.</td></tr>';
         return;
     }
     tbody.innerHTML = '';
@@ -292,18 +350,48 @@ function renderTabla(data) {
             <td>${p.apellidos}</td>
             <td>${p.nombres}</td>
             <td>${p.telefono || '<span style="opacity:0.4">—</span>'}</td>
+            <td>${p.telegramChatId || '<span style="opacity:0.4">—</span>'}</td>
             <td>${p.correo   || '<span style="opacity:0.4">—</span>'}</td>
             <td>${p.empresa  || '<span style="opacity:0.4">—</span>'}</td>
             <td>
                 <div class="acciones">
                     <button class="btn-icono editar" title="Editar"
-                        onclick='abrirModalEditar(${p.idperson},"${p.dni}","${p.apellidos}","${p.nombres}","${p.telefono||""}","${p.correo||""}",${p.idempr||0})'>✏️</button>
+                        onclick='abrirModalEditar(${p.idperson},"${p.dni}","${p.apellidos}","${p.nombres}","${p.telefono||""}","${p.telegramChatId||""}","${p.correo||""}",${p.idempr||0})'>✏️</button>
                     <button class="btn-icono eliminar" title="Eliminar"
                         onclick="abrirModalEliminar(${p.idperson},'${p.apellidos} ${p.nombres}')">🗑️</button>
                 </div>
             </td>`;
         tbody.appendChild(tr);
     });
+}
+
+// ── BUSCADOR ──────────────────────────────────────────────────────────────────
+function filtrar() {
+    const q = document.getElementById('inputBuscar').value.trim().toLowerCase();
+    if (!q) {
+        renderTabla(personalData);
+        actualizarBadge(personalData.length, personalData.length);
+        return;
+    }
+    const filtrado = personalData.filter(p =>
+        p.dni.includes(q) ||
+        p.apellidos.toLowerCase().includes(q) ||
+        p.nombres.toLowerCase().includes(q)
+    );
+    renderTabla(filtrado);
+    actualizarBadge(filtrado.length, personalData.length);
+}
+
+function limpiarBusqueda() {
+    document.getElementById('inputBuscar').value = '';
+    filtrar();
+}
+
+function actualizarBadge(mostrados, total) {
+    const badge = document.getElementById('badgeResultados');
+    badge.textContent = mostrados === total
+        ? `${total} registros`
+        : `${mostrados} de ${total} registros`;
 }
 
 // ── MODAL CREAR ───────────────────────────────────────────────────────────────
@@ -315,15 +403,16 @@ function abrirModalCrear() {
 }
 
 // ── MODAL EDITAR ──────────────────────────────────────────────────────────────
-function abrirModalEditar(id, dni, apellidos, nombres, telefono, correo, idempr) {
+function abrirModalEditar(id, dni, apellidos, nombres, telefono, telegramChatId, correo, idempr) {
     modoEditar = true; idEditarActual = id;
     document.getElementById('modalFormTitulo').textContent = '✏️ Editar Personal';
-    document.getElementById('f_dni').value       = dni;
-    document.getElementById('f_apellidos').value = apellidos;
-    document.getElementById('f_nombres').value   = nombres;
-    document.getElementById('f_telefono').value  = telefono;
-    document.getElementById('f_correo').value    = correo;
-    document.getElementById('f_idempr').value    = idempr;
+    document.getElementById('f_dni').value            = dni;
+    document.getElementById('f_apellidos').value      = apellidos;
+    document.getElementById('f_nombres').value        = nombres;
+    document.getElementById('f_telefono').value       = telefono;
+    document.getElementById('f_telegramChatId').value = telegramChatId;
+    document.getElementById('f_correo').value         = correo;
+    document.getElementById('f_idempr').value         = idempr;
     document.getElementById('modalForm').classList.add('active');
 }
 
@@ -332,20 +421,21 @@ function cerrarModalForm() {
 }
 
 function limpiarForm() {
-    ['f_dni','f_apellidos','f_nombres','f_telefono','f_correo'].forEach(id =>
+    ['f_dni','f_apellidos','f_nombres','f_telefono','f_telegramChatId','f_correo'].forEach(id =>
         document.getElementById(id).value = '');
     document.getElementById('f_idempr').value = '0';
 }
 
-// ── GUARDAR (crear o editar) ──────────────────────────────────────────────────
+// ── GUARDAR ───────────────────────────────────────────────────────────────────
 async function guardar() {
     const body = {
-        dni:       document.getElementById('f_dni').value.trim(),
-        apellidos: document.getElementById('f_apellidos').value.trim(),
-        nombres:   document.getElementById('f_nombres').value.trim(),
-        telefono:  document.getElementById('f_telefono').value.trim(),
-        correo:    document.getElementById('f_correo').value.trim(),
-        idempr:    parseInt(document.getElementById('f_idempr').value) || 0
+        dni:            document.getElementById('f_dni').value.trim(),
+        apellidos:      document.getElementById('f_apellidos').value.trim(),
+        nombres:        document.getElementById('f_nombres').value.trim(),
+        telefono:       document.getElementById('f_telefono').value.trim(),
+        telegramChatId: document.getElementById('f_telegramChatId').value.trim(),
+        correo:         document.getElementById('f_correo').value.trim(),
+        idempr:         parseInt(document.getElementById('f_idempr').value) || 0
     };
 
     if (!body.dni || !body.apellidos || !body.nombres) {
@@ -369,6 +459,7 @@ async function guardar() {
             throw new Error(err.details || err.message);
         }
         cerrarModalForm();
+        limpiarBusqueda();         // resetear búsqueda al guardar
         await cargarPersonal();
     } catch (err) {
         alert('Error: ' + err.message);
@@ -400,6 +491,7 @@ async function confirmarEliminar() {
             throw new Error(err.details || err.message);
         }
         cerrarModalEliminar();
+        limpiarBusqueda();         // resetear búsqueda al eliminar
         await cargarPersonal();
     } catch (err) {
         alert('Error al eliminar: ' + err.message);

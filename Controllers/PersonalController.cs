@@ -29,7 +29,7 @@ namespace RegistroServiciosApi.Controllers
                 using var cn = new SqlConnection(_connectionString);
                 await cn.OpenAsync();
                 using var cmd = new SqlCommand(
-                    @"SELECT p.Idperson, p.Dni, p.Apellidos, p.Nombres, p.Telefono, p.Correo,
+                    @"SELECT p.Idperson, p.Dni, p.Apellidos, p.Nombres, p.Telefono, p.Correo, p.TelegramChatId,
                              e.Nombremp AS Empresa, p.Idempr
                       FROM Personal p
                       LEFT JOIN Empresas e ON e.Idempr = p.Idempr
@@ -44,6 +44,7 @@ namespace RegistroServiciosApi.Controllers
                         nombres   = dr["Nombres"]?.ToString() ?? "",
                         telefono  = dr["Telefono"]?.ToString() ?? "",
                         correo    = dr["Correo"]?.ToString() ?? "",
+                        telegramChatId = dr["TelegramChatId"]?.ToString() ?? "",
                         empresa   = dr["Empresa"]?.ToString() ?? "",
                         idempr    = dr["Idempr"]
                     });
@@ -91,14 +92,15 @@ namespace RegistroServiciosApi.Controllers
                 using var cn = new SqlConnection(_connectionString);
                 await cn.OpenAsync();
                 using var cmd = new SqlCommand(
-                    @"INSERT INTO Personal (Idempr, Dni, Apellidos, Nombres, Telefono, Correo)
-                      VALUES (@Idempr, @Dni, @Apellidos, @Nombres, @Telefono, @Correo)", cn);
+                    @"INSERT INTO Personal (Idempr, Dni, Apellidos, Nombres, Telefono, Correo, TelegramChatId)
+                      VALUES (@Idempr, @Dni, @Apellidos, @Nombres, @Telefono, @Correo, @TelegramChatId)", cn);
                 cmd.Parameters.AddWithValue("@Idempr",    data.Idempr > 0 ? (object)data.Idempr : DBNull.Value);
                 cmd.Parameters.AddWithValue("@Dni",       data.Dni);
                 cmd.Parameters.AddWithValue("@Apellidos", data.Apellidos);
                 cmd.Parameters.AddWithValue("@Nombres",   data.Nombres);
                 cmd.Parameters.AddWithValue("@Telefono",  string.IsNullOrEmpty(data.Telefono) ? (object)DBNull.Value : data.Telefono);
                 cmd.Parameters.AddWithValue("@Correo",    string.IsNullOrEmpty(data.Correo)   ? (object)DBNull.Value : data.Correo);
+                cmd.Parameters.AddWithValue("@TelegramChatId", string.IsNullOrEmpty(data.TelegramChatId) ? (object)DBNull.Value : data.TelegramChatId);
                 await cmd.ExecuteNonQueryAsync();
                 return Ok(new { resultado = 1 });
             }
@@ -118,7 +120,7 @@ namespace RegistroServiciosApi.Controllers
                 await cn.OpenAsync();
                 using var cmd = new SqlCommand(
                     @"UPDATE Personal SET Dni=@Dni, Apellidos=@Apellidos, Nombres=@Nombres,
-                      Telefono=@Telefono, Correo=@Correo, Idempr=@Idempr
+                      Telefono=@Telefono, Correo=@Correo, TelegramChatId=@TelegramChatId, Idempr=@Idempr
                       WHERE Idperson=@Id", cn);
                 cmd.Parameters.AddWithValue("@Id",        id);
                 cmd.Parameters.AddWithValue("@Idempr",    data.Idempr > 0 ? (object)data.Idempr : DBNull.Value);
@@ -127,6 +129,7 @@ namespace RegistroServiciosApi.Controllers
                 cmd.Parameters.AddWithValue("@Nombres",   data.Nombres);
                 cmd.Parameters.AddWithValue("@Telefono",  string.IsNullOrEmpty(data.Telefono) ? (object)DBNull.Value : data.Telefono);
                 cmd.Parameters.AddWithValue("@Correo",    string.IsNullOrEmpty(data.Correo)   ? (object)DBNull.Value : data.Correo);
+                cmd.Parameters.AddWithValue("@TelegramChatId", string.IsNullOrEmpty(data.TelegramChatId) ? (object)DBNull.Value : data.TelegramChatId);
                 await cmd.ExecuteNonQueryAsync();
                 return Ok(new { resultado = 1 });
             }
@@ -163,6 +166,7 @@ namespace RegistroServiciosApi.Controllers
         public string Nombres   { get; set; } = string.Empty;
         public string? Telefono { get; set; }
         public string? Correo   { get; set; }
+        public string? TelegramChatId { get; set; }
         public int    Idempr    { get; set; }
     }
 }

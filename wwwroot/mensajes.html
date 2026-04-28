@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Envío de Mensajes</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at center, #1e3a8a 0%, #172554 100%);
+            color: white;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .main-container {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.37);
+            width: 100%;
+            max-width: 960px;
+            height: fit-content;
+        }
+
+        h1 { text-align: center; margin-bottom: 8px; }
+        .subtitle {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            font-size: 17px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            padding-bottom: 10px;
+            margin-bottom: 18px;
+        }
+
+        section { margin-bottom: 32px; }
+
+        /* ── BUSCADOR ── */
+        .search-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-input-wrap {
+            position: relative;
+            flex: 1;
+        }
+
+        .search-input-wrap .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            color: #94a3b8;
+        }
+
+        #inputBusqueda {
+            width: 100%;
+            padding: 12px 14px 12px 38px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        #inputBusqueda:focus { border-color: rgba(255,255,255,0.5); }
+        #inputBusqueda::placeholder { color: #64748b; }
+
+        .search-hints {
+            margin-top: 7px;
+            font-size: 11px;
+            color: #64748b;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-hints span {
+            background: rgba(255,255,255,0.05);
+            padding: 2px 8px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        /* ── RESULTADOS DE BÚSQUEDA ── */
+        #resultadoBusqueda { margin-top: 14px; }
+
+        .persona-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(34,197,94,0.12);
+            border: 1px solid #22c55e;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .persona-card:hover { background: rgba(34,197,94,0.22); }
+
+        .persona-card.selected {
+            background: rgba(34,197,94,0.25);
+            border-color: #16a34a;
+        }
+
+        .persona-card .avatar {
+            width: 38px;
+            height: 38px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .persona-card .info { flex: 1; }
+        .persona-card .info strong { font-size: 14px; display: block; }
+        .persona-card .info small { color: #a3e635; font-size: 12px; }
+
+        .persona-card .check-badge { opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .persona-card.selected .check-badge { opacity: 1; }
+
+        /* ── BOTONES DE ACCIÓN RÁPIDA ── */
+        .acciones-rapidas {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-rapido {
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s, opacity 0.15s;
+            padding: 0;
+            flex-shrink: 0;
+        }
+
+        .btn-rapido:hover { transform: scale(1.12); opacity: 0.9; }
+        .btn-rapido:active { transform: scale(0.97); }
+
+        .btn-rapido-wa { background: #25d366; }
+        .btn-rapido-tg { background: #0088cc; }
+
+        .btn-rapido svg { width: 18px; height: 18px; fill: white; }
+
+        .resultado-vacio {
+            text-align: center;
+            padding: 18px;
+            color: #f87171;
+            background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .resultado-titulo {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+
+        /* ── TABLA PERSONAL ── */
+        .tabla-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tabla-info { font-size: 12px; color: #94a3b8; }
+
+        .btn-selAll {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: white;
+            padding: 5px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-selAll:hover { background: rgba(255,255,255,0.16); }
+
+        .table-wrapper {
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+            overflow: hidden;
+        }
+
+        .table-scroll {
+            max-height: 340px;   /* ~10 filas */
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.2) transparent;
+        }
+
+        .table-scroll::-webkit-scrollbar { width: 6px; }
+        .table-scroll::-webkit-scrollbar-track { background: transparent; }
+        .table-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 3px;
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+        thead {
+            background: rgba(30,58,138,0.8);
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        th {
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #93c5fd;
+            white-space: nowrap;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        td {
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            white-space: nowrap;
+        }
+
+        tr:last-child td { border-bottom: none; }
+
+        tbody tr { transition: background 0.15s; }
+        tbody tr:hover td { background: rgba(255,255,255,0.04); }
+        tbody tr.row-selected td { background: rgba(34,197,94,0.1); }
+
+        .td-check input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: #22c55e;
+        }
+
+        .tag-tel {
+            background: rgba(59,130,246,0.2);
+            color: #93c5fd;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+
+        .tag-notel {
+            color: #475569;
+            font-size: 11px;
+            font-style: italic;
+        }
+
+        /* ── CONTADOR SELECCIONADOS ── */
+        #barraSeleccion {
+            display: none;
+            background: rgba(34,197,94,0.15);
+            border: 1px solid #22c55e;
+            border-radius: 10px;
+            padding: 10px 16px;
+            margin-top: 12px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        #barraSeleccion.hidden { display: none !important; }
+
+        .barra-texto { display: flex; align-items: center; gap: 8px; }
+
+        .btn-limpiar {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #94a3b8;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-limpiar:hover { background: rgba(255,255,255,0.07); color: white; }
+
+        /* ── SECCIÓN MENSAJE ── */
+        #seccionMensaje {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Plataformas */
+        .plataformas { display: flex; gap: 12px; margin-bottom: 20px; }
+
+        .plat-btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.05);
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .plat-btn:hover { background: rgba(255,255,255,0.1); }
+
+        .plat-btn.active-wa {
+            background: rgba(37,211,102,0.2);
+            border-color: #25d366;
+            color: #25d366;
+        }
+
+        .plat-btn.active-tg {
+            background: rgba(0,136,204,0.2);
+            border-color: #0088cc;
+            color: #29b6f6;
+        }
+
+        .plat-icon { font-size: 22px; }
+
+        /* Editor */
+        .editor-label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        #textMensaje {
+            width: 100%;
+            min-height: 130px;
+            padding: 12px 14px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            resize: vertical;
+            outline: none;
+            font-family: inherit;
+            transition: border 0.2s;
+        }
+
+        #textMensaje:focus { border-color: rgba(255,255,255,0.4); }
+        #textMensaje::placeholder { color: #475569; }
+
+        .char-count { font-size: 11px; color: #64748b; }
+
+        /* Destinatarios preview */
+        .dest-preview {
+            margin-top: 14px;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .dest-preview strong { color: #e2e8f0; }
+
+        .dest-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .chip {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .chip .chip-tel { color: #93c5fd; }
+
+        /* Botón enviar */
+        .btn-enviar {
+            width: 100%;
+            padding: 15px;
+            margin-top: 18px;
+            background: white;
+            color: #1e3a8a;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .btn-enviar:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-enviar:active { transform: translateY(0); }
+        .btn-enviar:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+        /* ── MODAL CONFIRMACIÓN ── */
+        #modalConfirm {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            backdrop-filter: blur(3px);
+        }
+
+        #modalConfirm.visible { display: flex; }
+
+        .modal-box {
+            background: #1e3a8a;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 440px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .modal-box h3 { margin: 0 0 10px; font-size: 18px; }
+        .modal-box p  { margin: 0 0 20px; color: #94a3b8; font-size: 13px; }
+
+        .modal-resumen {
+            background: rgba(255,255,255,0.06);
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .modal-resumen div { margin-bottom: 5px; }
+        .modal-resumen span { color: #93c5fd; }
+
+        .modal-btns { display: flex; gap: 10px; }
+
+        .btn-cancelar {
+            flex: 1;
+            padding: 11px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: white;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-confirmar {
+            flex: 2;
+            padding: 11px;
+            background: #22c55e;
+            border: none;
+            color: white;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-confirmar:hover { background: #16a34a; }
+
+        /* ── TOAST ── */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+            max-width: 320px;
+        }
+
+        #toast.show { opacity: 1; }
+        #toast.ok  { background: #22c55e; color: white; }
+        #toast.err { background: #ef4444; color: white; }
+
+        /* ── BTN BUSCAR ── */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn:hover { opacity: 0.85; }
+        .btn-search { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); }
+
+        /* Nav back */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #94a3b8;
+            font-size: 13px;
+            text-decoration: none;
+            margin-bottom: 20px;
+            transition: color 0.2s;
+        }
+        .back-btn:hover { color: white; }
+
+        /* Loading spinner */
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .no-data-row td {
+            text-align: center;
+            color: #64748b;
+            font-style: italic;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+
+    <a href="index.html" class="back-btn">← Volver al menú</a>
+
+    <h1>💬 Envío de Mensajes</h1>
+    <p class="subtitle">Selecciona uno o varios empleados y envíales un mensaje por WhatsApp o Telegram</p>
+
+    <!-- ══════════════════════════════════════════
+         SECCIÓN 1: BUSCADOR
+    ══════════════════════════════════════════ -->
+    <section>
+        <h2>1. Buscar Empleado</h2>
+
+        <div class="search-row">
+            <div class="search-input-wrap">
+                <span class="search-icon">🔍</span>
+                <input
+                    type="text"
+                    id="inputBusqueda"
+                    placeholder="Busca por apellido, DNI, teléfono o correo..."
+                    oninput="onBusquedaInput()"
+                    onkeydown="if(event.key==='Enter') buscar()"
+                    autocomplete="off"
+                >
+            </div>
+            <button class="btn btn-search" onclick="buscar()">Buscar</button>
+        </div>
+
+        <div class="search-hints">
+            <span>👤 Apellido</span>
+            <span>🪪 DNI</span>
+            <span>📞 Teléfono</span>
+            <span>✉️ Correo</span>
+        </div>
+
+        <!-- Resultados de búsqueda -->
+        <div id="resultadoBusqueda"></div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         SECCIÓN 2: TABLA COMPLETA DE PERSONAL
+    ══════════════════════════════════════════ -->
+    <section>
+        <h2>2. Seleccionar Destinatarios</h2>
+
+        <div class="tabla-controls">
+            <span class="tabla-info" id="tablaInfo">Cargando personal...</span>
+            <button class="btn-selAll" onclick="toggleSelAll()">☑ Seleccionar todos</button>
+        </div>
+
+        <div class="table-wrapper">
+            <div class="table-scroll">
+                <table id="tablaPersonal">
+                    <thead>
+                        <tr>
+                            <th class="td-check"></th>
+                            <th>#</th>
+                            <th>Apellidos y Nombres</th>
+                            <th>DNI</th>
+                            <th>Teléfono</th>
+                            <th>Empresa</th>
+                            <th>Enviar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyPersonal">
+                        <tr class="no-data-row">
+                            <td colspan="6">
+                                <span class="spinner"></span> Cargando...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Barra de seleccionados -->
+        <div id="barraSeleccion" class="hidden">
+            <div class="barra-texto">
+                <span>✅</span>
+                <span id="textoSeleccion">0 empleados seleccionados</span>
+            </div>
+            <button class="btn-limpiar" onclick="limpiarSeleccion()">✕ Limpiar selección</button>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         SECCIÓN 3: REDACTAR MENSAJE
+    ══════════════════════════════════════════ -->
+    <section id="seccionMensaje">
+        <h2>3. Redactar y Enviar</h2>
+
+        <!-- Plataforma -->
+        <div class="plataformas">
+            <button class="plat-btn" id="btnWA" onclick="selPlat('wa')">
+                <span class="plat-icon">📱</span> WhatsApp
+            </button>
+            <button class="plat-btn" id="btnTG" onclick="selPlat('tg')">
+                <span class="plat-icon">✈️</span> Telegram
+            </button>
+        </div>
+
+        <!-- Mensaje -->
+        <div class="editor-label">
+            <span>Mensaje</span>
+            <span class="char-count" id="charCount">0 caracteres</span>
+        </div>
+        <textarea
+            id="textMensaje"
+            placeholder="Escribe aquí el mensaje que se enviará a los empleados seleccionados..."
+            oninput="actualizarChar()"
+            maxlength="4096"
+        ></textarea>
+
+        <!-- Preview destinatarios -->
+        <div class="dest-preview" id="destPreview">
+            <strong>Destinatarios:</strong>
+            <div class="dest-chips" id="destChips"></div>
+        </div>
+
+        <!-- Botón enviar -->
+        <button class="btn-enviar" id="btnEnviar" onclick="abrirConfirmacion()" disabled>
+            📤 Enviar mensaje
+        </button>
+    </section>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODAL CONFIRMACIÓN
+══════════════════════════════════════════ -->
+<div id="modalConfirm">
+    <div class="modal-box">
+        <h3>⚠️ Confirmar envío</h3>
+        <p>¿Estás seguro de que deseas enviar este mensaje?</p>
+        <div class="modal-resumen" id="modalResumen"></div>
+        <div class="modal-btns">
+            <button class="btn-cancelar" onclick="cerrarConfirmacion()">Cancelar</button>
+            <button class="btn-confirmar" onclick="confirmarEnvio()">✅ Sí, enviar</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+    // ──────────────────────────────────────────
+    // ESTADO GLOBAL
+    // ──────────────────────────────────────────
+    const API     = '';   // misma origin
+    const TOKEN   = localStorage.getItem('userToken') || '';
+    const HEADERS = {
+        'Content-Type': 'application/json',
+        'X-Api-Key': '1234567890',
+        'Authorization': `Bearer ${TOKEN}`
+    };
+
+    let todosPersonal  = [];   // lista completa cargada del API
+    let seleccionados  = new Set();  // ids seleccionados
+    let plataforma     = null;  // 'wa' | 'tg'
+    let selTodos       = false;
+
+    // ──────────────────────────────────────────
+    // INIT
+    // ──────────────────────────────────────────
+    window.addEventListener('DOMContentLoaded', () => {
+        verificarAcceso();
+        cargarPersonal();
+    });
+
+    function verificarAcceso() {
+        const token = localStorage.getItem('userToken');
+        const nivel = parseInt(localStorage.getItem('userLevel') || '99', 10);
+        if (!token) {
+            alert('🔒 Debes iniciar sesión para acceder a este módulo.');
+            window.location.href = 'index.html';
+            return;
+        }
+        if (nivel <= 10) {
+            alert('🔒 Tu usuario no tiene permiso para Mensajes (nivel > 10).');
+            window.location.href = 'index.html';
+        }
+    }
+
+    // ──────────────────────────────────────────
+    // CARGAR PERSONAL DEL API
+    // ──────────────────────────────────────────
+    async function cargarPersonal() {
+        try {
+            const res = await fetch(`${API}/api/personal`, { headers: HEADERS });
+            todosPersonal = await res.json();
+            renderTabla(todosPersonal);
+            document.getElementById('tablaInfo').textContent =
+                `${todosPersonal.length} empleados registrados`;
+        } catch (e) {
+            document.getElementById('tbodyPersonal').innerHTML =
+                `<tr class="no-data-row"><td colspan="6">⚠️ Error al cargar el personal</td></tr>`;
+        }
+    }
+
+    // ──────────────────────────────────────────
+    // RENDERIZAR TABLA
+    // ──────────────────────────────────────────
+    function renderTabla(lista) {
+        const tbody = document.getElementById('tbodyPersonal');
+
+        if (!lista.length) {
+            tbody.innerHTML = `<tr class="no-data-row"><td colspan="7">Sin resultados</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = lista.map((p, i) => {
+            const checked   = seleccionados.has(p.idperson) ? 'checked' : '';
+            const rowClass  = seleccionados.has(p.idperson) ? 'row-selected' : '';
+            const telBadge  = p.telefono
+                ? `<span class="tag-tel">📞 ${p.telefono}</span>`
+                : `<span class="tag-notel">Sin teléfono</span>`;
+
+            return `
+            <tr class="${rowClass}" id="row-${p.idperson}" onclick="toggleFila(${p.idperson})">
+                <td class="td-check" onclick="event.stopPropagation()">
+                    <input type="checkbox" id="chk-${p.idperson}" ${checked}
+                        onchange="toggleCheck(${p.idperson})">
+                </td>
+                <td>${i + 1}</td>
+                <td>${p.apellidos}, ${p.nombres}</td>
+                <td>${p.dni || '—'}</td>
+                <td>${telBadge}</td>
+                <td>${p.empresa || '—'}</td>
+                <td onclick="event.stopPropagation()">
+                    <div class="acciones-rapidas">
+                        <button class="btn-rapido btn-rapido-wa"
+                                title="Enviar por WhatsApp"
+                                onclick="envioRapido(${p.idperson}, 'wa')">
+                            ${iconWA()}
+                        </button>
+                        <button class="btn-rapido btn-rapido-tg"
+                                title="Enviar por Telegram"
+                                onclick="envioRapido(${p.idperson}, 'tg')">
+                            ${iconTG()}
+                        </button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    // ──────────────────────────────────────────
+    // SELECCIÓN POR FILA / CHECKBOX
+    // ──────────────────────────────────────────
+    function toggleFila(id) {
+        if (seleccionados.has(id)) {
+            seleccionados.delete(id);
+        } else {
+            seleccionados.add(id);
+        }
+        actualizarRowVisual(id);
+        actualizarBarraYMensaje();
+    }
+
+    function toggleCheck(id) {
+        if (document.getElementById(`chk-${id}`).checked) {
+            seleccionados.add(id);
+        } else {
+            seleccionados.delete(id);
+        }
+        actualizarRowVisual(id);
+        actualizarBarraYMensaje();
+    }
+
+    function actualizarRowVisual(id) {
+        const row = document.getElementById(`row-${id}`);
+        const chk = document.getElementById(`chk-${id}`);
+        if (!row || !chk) return;
+        const sel = seleccionados.has(id);
+        row.classList.toggle('row-selected', sel);
+        chk.checked = sel;
+    }
+
+    function toggleSelAll() {
+        selTodos = !selTodos;
+        if (selTodos) {
+            todosPersonal.forEach(p => seleccionados.add(p.idperson));
+        } else {
+            seleccionados.clear();
+        }
+        // re-renderizar fila a fila
+        todosPersonal.forEach(p => actualizarRowVisual(p.idperson));
+        actualizarBarraYMensaje();
+        document.querySelector('.btn-selAll').textContent =
+            selTodos ? '☐ Deseleccionar todos' : '☑ Seleccionar todos';
+    }
+
+    function limpiarSeleccion() {
+        seleccionados.clear();
+        selTodos = false;
+        todosPersonal.forEach(p => actualizarRowVisual(p.idperson));
+        actualizarBarraYMensaje();
+        document.querySelector('.btn-selAll').textContent = '☑ Seleccionar todos';
+    }
+
+    // ──────────────────────────────────────────
+    // BARRA DE SELECCIÓN + SECCIÓN MENSAJE
+    // ──────────────────────────────────────────
+    function actualizarBarraYMensaje() {
+        const n    = seleccionados.size;
+        const barra = document.getElementById('barraSeleccion');
+        const secMsg = document.getElementById('seccionMensaje');
+
+        if (n > 0) {
+            barra.classList.remove('hidden');
+            document.getElementById('textoSeleccion').textContent =
+                `${n} empleado${n > 1 ? 's' : ''} seleccionado${n > 1 ? 's' : ''}`;
+            secMsg.style.display = 'block';
+            actualizarDestPreview();
+            validarBtnEnviar();
+        } else {
+            barra.classList.add('hidden');
+            secMsg.style.display = 'none';
+        }
+    }
+
+    // ──────────────────────────────────────────
+    // BUSCADOR
+    // ──────────────────────────────────────────
+    function onBusquedaInput() {
+        const val = document.getElementById('inputBusqueda').value.trim();
+        if (val === '') {
+            document.getElementById('resultadoBusqueda').innerHTML = '';
+        }
+    }
+
+    function buscar() {
+        const q = document.getElementById('inputBusqueda').value.trim().toLowerCase();
+        if (!q) {
+            document.getElementById('resultadoBusqueda').innerHTML = '';
+            return;
+        }
+
+        const matches = todosPersonal.filter(p =>
+            (p.apellidos || '').toLowerCase().includes(q) ||
+            (p.nombres   || '').toLowerCase().includes(q) ||
+            (p.dni       || '').toLowerCase().includes(q) ||
+            (p.telefono  || '').toLowerCase().includes(q) ||
+            (p.correo    || '').toLowerCase().includes(q)
+        );
+
+        mostrarResultados(matches);
+    }
+
+    function mostrarResultados(matches) {
+        const contenedor = document.getElementById('resultadoBusqueda');
+
+        if (!matches.length) {
+            contenedor.innerHTML = `
+                <div class="resultado-vacio">
+                    😕 No se encontraron empleados con ese criterio
+                </div>`;
+            return;
+        }
+
+        const titulo = matches.length === 1
+            ? `<div class="resultado-titulo">✅ 1 resultado encontrado — haz clic para seleccionar</div>`
+            : `<div class="resultado-titulo">📋 ${matches.length} resultados encontrados — haz clic para seleccionar</div>`;
+
+        const cards = matches.map(p => {
+            const isSel = seleccionados.has(p.idperson);
+            return `
+            <div class="persona-card ${isSel ? 'selected' : ''}"
+                 id="pcard-${p.idperson}"
+                 onclick="toggleDesdeCard(${p.idperson})">
+                <div class="avatar">👤</div>
+                <div class="info">
+                    <strong>${p.apellidos}, ${p.nombres}</strong>
+                    <small>
+                        DNI: ${p.dni || '—'} &nbsp;|&nbsp;
+                        📞 ${p.telefono || 'Sin teléfono'} &nbsp;|&nbsp;
+                        ${p.empresa || '—'}
+                    </small>
+                </div>
+                <div class="check-badge">✓</div>
+                <div class="acciones-rapidas" onclick="event.stopPropagation()">
+                    <button class="btn-rapido btn-rapido-wa"
+                            title="Enviar por WhatsApp"
+                            onclick="envioRapido(${p.idperson}, 'wa')">
+                        ${iconWA()}
+                    </button>
+                    <button class="btn-rapido btn-rapido-tg"
+                            title="Enviar por Telegram"
+                            onclick="envioRapido(${p.idperson}, 'tg')">
+                        ${iconTG()}
+                    </button>
+                </div>
+            </div>`;
+        }).join('');
+
+        contenedor.innerHTML = titulo + cards;
+    }
+
+    function toggleDesdeCard(id) {
+        if (seleccionados.has(id)) {
+            seleccionados.delete(id);
+        } else {
+            seleccionados.add(id);
+        }
+        // actualizar card visual
+        const card = document.getElementById(`pcard-${id}`);
+        if (card) card.classList.toggle('selected', seleccionados.has(id));
+        // actualizar fila en tabla
+        actualizarRowVisual(id);
+        actualizarBarraYMensaje();
+    }
+
+    // ──────────────────────────────────────────
+    // PLATAFORMA Y MENSAJE
+    // ──────────────────────────────────────────
+    function selPlat(p) {
+        plataforma = p;
+        document.getElementById('btnWA').className = 'plat-btn' + (p === 'wa' ? ' active-wa' : '');
+        document.getElementById('btnTG').className = 'plat-btn' + (p === 'tg' ? ' active-tg' : '');
+        validarBtnEnviar();
+    }
+
+    function actualizarChar() {
+        const len = document.getElementById('textMensaje').value.length;
+        document.getElementById('charCount').textContent = `${len} caracteres`;
+        validarBtnEnviar();
+    }
+
+    function validarBtnEnviar() {
+        const msg  = document.getElementById('textMensaje').value.trim();
+        const ok   = seleccionados.size > 0 && plataforma && msg.length > 0;
+        document.getElementById('btnEnviar').disabled = !ok;
+    }
+
+    // Preview destinatarios
+    function actualizarDestPreview() {
+        const chips = document.getElementById('destChips');
+        const personas = [...seleccionados].map(id =>
+            todosPersonal.find(p => p.idperson === id)
+        ).filter(Boolean);
+
+        chips.innerHTML = personas.slice(0, 12).map(p => `
+            <span class="chip">
+                👤 ${p.apellidos}
+                <span class="chip-tel">${p.telefono || '⚠ sin tel'}</span>
+            </span>`).join('') +
+            (personas.length > 12
+                ? `<span class="chip">+${personas.length - 12} más</span>`
+                : '');
+    }
+
+    // ──────────────────────────────────────────
+    // CONFIRMACIÓN Y ENVÍO
+    // ──────────────────────────────────────────
+    function abrirConfirmacion() {
+        const msg    = document.getElementById('textMensaje').value.trim();
+        const plName = plataforma === 'wa' ? '📱 WhatsApp' : '✈️ Telegram';
+        const n      = seleccionados.size;
+
+        document.getElementById('modalResumen').innerHTML = `
+            <div>🔢 <strong>Destinatarios:</strong> <span>${n} empleado${n > 1 ? 's' : ''}</span></div>
+            <div>📡 <strong>Plataforma:</strong> <span>${plName}</span></div>
+            <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08)">
+                <strong>Mensaje:</strong>
+                <div style="margin-top:5px;color:#e2e8f0;font-style:italic;white-space:pre-wrap;">"${msg.substring(0, 120)}${msg.length > 120 ? '...' : ''}"</div>
+            </div>`;
+
+        document.getElementById('modalConfirm').classList.add('visible');
+    }
+
+    function cerrarConfirmacion() {
+        document.getElementById('modalConfirm').classList.remove('visible');
+    }
+
+    async function confirmarEnvio() {
+        cerrarConfirmacion();
+
+        const msg    = document.getElementById('textMensaje').value.trim();
+        const btnEnv = document.getElementById('btnEnviar');
+
+        btnEnv.disabled  = true;
+        btnEnv.innerHTML = '<span class="spinner"></span> Enviando...';
+
+        try {
+            const res  = await fetch(`${API}/api/messages/send`, {
+                method:  'POST',
+                headers: HEADERS,
+                body:    JSON.stringify({
+                    destinatarios: [...seleccionados],
+                    mensaje:       msg,
+                    plataforma:    plataforma
+                })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                mostrarToast(`✅ ${data.message}`, 'ok');
+                document.getElementById('textMensaje').value = '';
+                document.getElementById('charCount').textContent = '0 caracteres';
+                limpiarSeleccion();
+            } else {
+                mostrarToast(`❌ ${data.message || 'Error al enviar.'}`, 'err');
+            }
+        } catch (e) {
+            mostrarToast('❌ Error de conexión con el servidor.', 'err');
+        } finally {
+            btnEnv.disabled  = false;
+            btnEnv.innerHTML = '📤 Enviar mensaje';
+        }
+    }
+
+    // ──────────────────────────────────────────
+    // ÍCONOS SVG
+    // ──────────────────────────────────────────
+    function iconWA() {
+        return `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15
+                     -.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075
+                     -.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059
+                     -.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52
+                     .149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52
+                     -.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51
+                     -.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372
+                     -.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074
+                     .149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625
+                     .712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413
+                     .248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+            <path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.126 1.533 5.859L.057 23.535
+                     a.75.75 0 0 0 .906.918l5.934-1.517A11.95 11.95 0 0 0 12 24
+                     c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.75
+                     a9.715 9.715 0 0 1-4.93-1.341l-.354-.21-3.664.937.978-3.55
+                     -.23-.365A9.715 9.715 0 0 1 2.25 12C2.25 6.615 6.615 2.25 12 2.25
+                     S21.75 6.615 21.75 12 17.385 21.75 12 21.75z"/>
+        </svg>`;
+    }
+
+    function iconTG() {
+        return `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12
+                     A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14
+                     a.506.506 0 0 1 .171.325c.016.093.036.306.02.472
+                     -.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23
+                     -.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8
+                     -1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23
+                     .007-.032.014-.15-.056-.212s-.174-.041-.249-.024
+                     c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48
+                     -.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789
+                     .027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014
+                     3.332-1.386 4.025-1.627 4.476-1.635z"/>
+        </svg>`;
+    }
+
+    // ──────────────────────────────────────────
+    // ENVÍO RÁPIDO (desde botón en card o tabla)
+    // ──────────────────────────────────────────
+    function envioRapido(id, plat) {
+        // Seleccionar esa persona si no está ya
+        if (!seleccionados.has(id)) {
+            seleccionados.add(id);
+            actualizarRowVisual(id);
+            // Actualizar card de búsqueda si existe
+            const card = document.getElementById(`pcard-${id}`);
+            if (card) card.classList.add('selected');
+        }
+
+        // Activar plataforma
+        selPlat(plat);
+
+        // Actualizar barra y mostrar sección mensaje
+        actualizarBarraYMensaje();
+
+        // Scroll suave a sección de redacción
+        document.getElementById('seccionMensaje').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        // Foco en el textarea
+        setTimeout(() => document.getElementById('textMensaje').focus(), 400);
+    }
+    function mostrarToast(msg, tipo) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = `show ${tipo}`;
+        setTimeout(() => { t.className = ''; }, 4000);
+    }
+
+    function esperar(ms) {
+        return new Promise(r => setTimeout(r, ms));
+    }
+</script>
+
+</body>
+</html>

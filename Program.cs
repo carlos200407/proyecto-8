@@ -22,6 +22,7 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddScoped<IRegistroServicioRepository, RegistroServicioRepository>();
+builder.Services.AddSingleton<AuthSessionStore>();
 
 var app = builder.Build();
 

@@ -66,7 +66,12 @@ public class RegistroServicioRepository : IRegistroServicioRepository
     {
         using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        using var command = new SqlCommand("SELECT Iduser, [User], Nombres FROM Usuarioserv WHERE [User] = @user AND Password = @pass AND Estado = 1", connection);
+
+        var nivelColumn = await ObtenerColumnaNivelAsync(connection, cancellationToken);
+        var nivelSelect = nivelColumn == null ? "11 AS Nivel" : $"ISNULL([{nivelColumn}], 11) AS Nivel";
+        var sql = $"SELECT Iduser, [User], Nombres, {nivelSelect} FROM Usuarioserv WHERE [User] = @user AND Password = @pass AND Estado = 1";
+
+        using var command = new SqlCommand(sql, connection);
         command.Parameters.AddWithValue("@user", user);
         command.Parameters.AddWithValue("@pass", password);
         using var reader = await command.ExecuteReaderAsync(cancellationToken);
@@ -74,10 +79,27 @@ public class RegistroServicioRepository : IRegistroServicioRepository
         {
             return new UsuarioLoginResult {
                 Iduser   = Convert.ToInt32(reader["Iduser"]),
+                Nivel    = Convert.ToInt32(reader["Nivel"]),
                 User     = reader["User"].ToString() ?? "",
                 Nombres  = reader["Nombres"].ToString() ?? ""
             };
         }
+        return null;
+    }
+
+    private static async Task<string?> ObtenerColumnaNivelAsync(SqlConnection connection, CancellationToken cancellationToken)
+    {
+        var candidates = new[] { "Nivel", "Idnivel", "NivelAcceso" };
+        foreach (var col in candidates)
+        {
+            using var cmd = new SqlCommand(
+                "SELECT COUNT(1) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Usuarioserv' AND COLUMN_NAME = @col",
+                connection);
+            cmd.Parameters.AddWithValue("@col", col);
+            var exists = Convert.ToInt32(await cmd.ExecuteScalarAsync(cancellationToken)) > 0;
+            if (exists) return col;
+        }
+
         return null;
     }
 

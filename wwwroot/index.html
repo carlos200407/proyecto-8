@@ -252,6 +252,7 @@
         <div class="opciones-list">
             <button class="opcion-btn" onclick="irCrearPersonal()">➕ Crear nuevo personal</button>
             <button class="opcion-btn" onclick="irVerPersonal()">📋 Ver / Editar / Eliminar</button>
+            <button class="opcion-btn" onclick="irMensajes()">💬 Mensajes</button>
             <button class="opcion-btn" onclick="irAsistencia()">📅 Asistencia</button>
         </div>
     </div>
@@ -310,6 +311,7 @@
                 const data = await res.json();
                 localStorage.setItem('userToken', data.token);
                 localStorage.setItem('userName', data.nombres);
+                localStorage.setItem('userLevel', (data.nivel ?? 11).toString());
                 closeModal();
                 actualizarUI();
             } else {
@@ -371,6 +373,15 @@
 
     function irCrearPersonal() { if (estaLogueado()) window.location.href = 'personal.html?action=crear'; }
     function irVerPersonal()   { if (estaLogueado()) window.location.href = 'personal.html'; }
+    function irMensajes() {
+        if (!estaLogueado()) return;
+        const level = parseInt(localStorage.getItem('userLevel') || '99', 10);
+        if (level <= 10) {
+            alert('Tu usuario no tiene permisos para Mensajes (nivel > 10).');
+            return;
+        }
+        window.location.href = 'mensajes.html';
+    }
 
     function irCertificados()  { if (estaLogueado()) window.location.href = 'Certificado.html'; }
 

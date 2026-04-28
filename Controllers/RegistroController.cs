@@ -14,10 +14,12 @@ namespace RegistroServiciosApi.Controllers;
 public class RegistroController : ControllerBase
 {
     private readonly IRegistroServicioRepository _repository;
+    private readonly AuthSessionStore _authStore;
 
-    public RegistroController(IRegistroServicioRepository repository)
+    public RegistroController(IRegistroServicioRepository repository, AuthSessionStore authStore)
     {
         _repository = repository;
+        _authStore = authStore;
     }
 
     // POST api/registro — Registrar EMPRESA en Tras_relo
@@ -106,12 +108,16 @@ public class RegistroController : ControllerBase
             if (usuario == null)
                 return Unauthorized(new { error = "Credenciales incorrectas" });
 
+            var token = $"TOKEN-{usuario.Iduser}-{Guid.NewGuid():N}";
+            _authStore.Save(token, usuario.Iduser, usuario.User, usuario.Nivel);
+
             return Ok(new
             {
-                token = $"TOKEN-{usuario.Iduser}-{Guid.NewGuid():N}",
+                token,
                 iduser = usuario.Iduser,
                 user = usuario.User,
-                nombres = usuario.Nombres
+                nombres = usuario.Nombres,
+                nivel = usuario.Nivel
             });
         }
         catch (Exception ex)
