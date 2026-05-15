@@ -1,0 +1,7 @@
+{
+    "auth": {
+      "username": "admin",
+      "password_hash": "$2a$11$..."  
+    },
+    "config": "U2FsdGVkX1..." 
+}

@@ -19,7 +19,8 @@ namespace RegistroServiciosApi.Middleware
         {
             // 🔥 RUTAS PÚBLICAS (SIN API KEY)
             if (context.Request.Path.StartsWithSegments("/api/certificados") ||
-                context.Request.Path.StartsWithSegments("/api/personal"))
+                context.Request.Path.StartsWithSegments("/api/personal") ||
+                context.Request.Path.StartsWithSegments("/api/config"))
             {
                 await _next(context);
                 return;

@@ -24,6 +24,9 @@ builder.Services.AddCors(options =>
 builder.Services.AddScoped<IRegistroServicioRepository, RegistroServicioRepository>();
 builder.Services.AddSingleton<AuthSessionStore>();
 
+// 🆕 NUEVO: Registrar ConfigurationManager como servicio
+builder.Services.AddSingleton<ConfigurationManager>();
+
 var app = builder.Build();
 
 // 2. PIPELINE DE CONFIGURACIÓN (EL ORDEN ES VITAL)
